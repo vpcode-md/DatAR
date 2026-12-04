@@ -6,6 +6,10 @@ updates:
     directory: /sources
     schedule: { interval: monthly }
     open-pull-requests-limit: 5
+    ignore:
+      # Changements de version majeure des bibliothèques intégrées (pdf.js, Tesseract, plotly, pako, docx…) : mise à jour manuelle, testée à part
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: pip
     directory: /sources/tests
     schedule: { interval: monthly }
@@ -13,3 +17,5 @@ updates:
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: monthly }
+    groups:
+      actions: { patterns: ["*"] }   # une seule demande de fusion pour toutes les actions

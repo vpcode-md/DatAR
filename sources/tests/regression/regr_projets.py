@@ -28,7 +28,10 @@ async def main():
         pg = await ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
         await pg.goto(APP); await pg.wait_for_timeout(300); await pg.click("#disc-ok"); await pg.evaluate("go('projet')"); await pg.click("#pj-demo"); await pg.wait_for_timeout(600)
         # ---------- liste et projet ouvert ----------
-        await pg.evaluate("go('projets')"); await pg.wait_for_timeout(400); t = await pg.inner_text("#v-projets")
+        # Attente active (jusqu'à 20 s) plutôt qu'un délai fixe : la démonstration peut finir de se charger plus tard sur une machine lente
+        for _ in range(40):
+            await pg.evaluate("go('projets')"); await pg.wait_for_timeout(500); t = await pg.inner_text("#v-projets")
+            if "Recueil (160)" in t and "Tous les projets (1)" in t: break
         ok("Mes projets : projet ouvert (version V1 active, tables), liste de tous les projets", "LACTA-DEMO" in t and "V1" in t and "Recueil (160)" in t and "Tous les projets (1)" in t, t[:300])
         # ---------- dossier de projet ----------
         await pg.click("#po-link"); await pg.wait_for_timeout(1500)
@@ -83,7 +86,10 @@ async def main():
         html = await pg.evaluate("exploCompareHTML(P.explos[0])")
         ok("Exploration relancée sur la version active : comparaison V1 / V2 (lignes changées surlignées)", "V1" in html and "V2" in html and 'class="chg"' in html)
         # ---------- inventaire ----------
-        await pg.evaluate("go('projets')"); await pg.wait_for_timeout(400); t = await pg.inner_text("#v-projets")
+        # Attente active (jusqu'à 20 s) plutôt qu'un délai fixe : la démonstration peut finir de se charger plus tard sur une machine lente
+        for _ in range(40):
+            await pg.evaluate("go('projets')"); await pg.wait_for_timeout(500); t = await pg.inner_text("#v-projets")
+            if "Recueil (160)" in t and "Tous les projets (1)" in t: break
         ok("Inventaire : versions V1 et V2 (active), exploration, analyse (données V1, recalculée sur V2), exports", "extraction de mars" in t and "Rendre active" in t and "Lactate" in t and "Tableau 1 test" in t and "essai_tableau.csv" in t, t[:600])
         # ---------- réouverture depuis le dossier ----------
         await pg.evaluate("pfSave(true)"); await pg.wait_for_timeout(800)
