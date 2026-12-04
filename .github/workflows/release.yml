@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with: { node-version: "20", cache: npm, cache-dependency-path: sources/package-lock.json }
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with: { python-version: "3.12", cache: pip, cache-dependency-path: sources/tests/requirements.txt }
       - run: npm ci --ignore-scripts && npm install --no-save --ignore-scripts axe-core@4
         working-directory: sources
