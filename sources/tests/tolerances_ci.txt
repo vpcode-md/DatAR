@@ -1,0 +1,5 @@
+# Lignes « ÉCART » acceptées par run_ci.py (expressions régulières) : cas dégénérés documentés dans tests/LISEZMOI.md.
+# 1. NaN des deux côtés (l'application renvoie « non calculable », la référence NaN).
+ÉCART .* None nan nan$
+# 2. p < 1e-15 arrondi à 0 par l'application.
+ÉCART .* p 0 [0-9.]+e-(1[5-9]|[2-9][0-9]|[1-9][0-9]{2}) 1\.0$

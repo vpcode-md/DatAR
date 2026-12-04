@@ -1,0 +1,16 @@
+# Relecture obligatoire par un mainteneur désigné (remplacez @vpcode-md par les comptes GitHub, voir MAINTAINERS.md).
+*                               @vpcode-md
+# Moteur statistique et textes Méthodes : relecteur méthodologique
+/sources/js/1*.js               @vpcode-md
+/sources/js/60_analyses.js      @vpcode-md
+/sources/js/63_qc.js            @vpcode-md
+/sources/js/85_code.js          @vpcode-md
+/sources/js/86_code_adv.js      @vpcode-md
+# Confidentialité : pseudonymisation, masquage, client LLM, politique de sécurité du contenu
+/sources/js/19_mask.js          @vpcode-md
+/sources/js/55_pseudo.js        @vpcode-md
+/sources/js/56_anon.js          @vpcode-md
+/sources/js/57_api.js           @vpcode-md
+/sources/js/98_settings.js      @vpcode-md
+/sources/build.py               @vpcode-md
+/.github/                       @vpcode-md

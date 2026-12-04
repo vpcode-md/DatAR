@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "Si vous utilisez DatAR dans une publication, merci de le citer ainsi. / If you use DatAR in a publication, please cite it as below."
+title: "DatAR — Données, Analyse et Recherche (Data, Analysis & Research)"
+type: software
+authors:
+  - family-names: "Pey"
+    given-names: "Vincent"
+version: "2026.12.02"
+date-released: "2026-12-02"
+license: EUPL-1.2
+repository-code: "https://github.com/vpcode-md/DatAR"
+keywords:
+  - clinical research
+  - biostatistics
+  - anaesthesia
+  - intensive care
+  - offline
+  - pseudonymisation
+abstract: >-
+  Offline, single-file clinical-data analysis application: data preparation,
+  pseudonymisation, statistical analyses validated against R and Python,
+  journal-style tables and figures, generated Methods and Results text and
+  reproducible R and Python scripts. Interface in French, English, Spanish,
+  Italian and German.

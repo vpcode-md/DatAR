@@ -1,0 +1,15 @@
+# Propositions automatiques de mise à jour, relues comme toute contribution.
+# Les bibliothèques intégrées à DatAR.html restent figées : une mise à jour n'est acceptée qu'après la suite de tests complète.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /sources
+    schedule: { interval: monthly }
+    open-pull-requests-limit: 5
+  - package-ecosystem: pip
+    directory: /sources/tests
+    schedule: { interval: monthly }
+    open-pull-requests-limit: 5
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }

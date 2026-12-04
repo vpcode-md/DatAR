@@ -1,0 +1,38 @@
+# Publication d'une version : à la création d'une étiquette vX.Y.Z, DatAR.html est construit, testé, signé par empreinte SHA-256
+# et joint à une nouvelle version (page Releases). Le fichier publié est donc toujours issu du code relu et testé.
+name: Release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "20", cache: npm, cache-dependency-path: sources/package-lock.json }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip, cache-dependency-path: sources/tests/requirements.txt }
+      - run: npm ci --ignore-scripts && npm install --no-save --ignore-scripts axe-core@4
+        working-directory: sources
+      - run: python build.py
+        working-directory: sources
+      - run: pip install -r sources/tests/requirements.txt && python -m playwright install --with-deps chromium
+      - name: Tests d'interface avant publication
+        run: |
+          export AXE="$GITHUB_WORKSPACE/sources/node_modules/axe-core/axe.min.js"
+          python sources/tests/run_ci.py interface
+      - name: Empreinte SHA-256
+        working-directory: sources/dist
+        run: sha256sum DatAR.html > DatAR.html.sha256 && cat DatAR.html.sha256
+      - name: Publier la version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" sources/dist/DatAR.html sources/dist/DatAR.html.sha256 \
+            --title "DatAR ${GITHUB_REF_NAME}" --notes "Notes de version : à compléter sur cette page. Vérifiez l'empreinte SHA-256 avant de déployer (SECURITY.md)."

@@ -1,0 +1,7 @@
+ID;Age;Sexe;Poids;Taille;FC;PAS;PAM;Temperature;Ventilation;PaO2;FiO2;Diurese;Uree;Leucocytes;Kaliemie;Natremie;HCO3;Bilirubine;Glasgow;Type_admission;Plaquettes;Creatinine;Noradrenaline
+R01;72;M;70;175;130;85;62;39,2;Oui;75;50;400;14;12;4;140;13;15;12;Médicale;45;320;0,15
+R02;45;F;58;162;88;125;85;37,1;Non;90;21;1800;5,2;8,5;3,9;138;24;9;15;Chirurgie programmée;230;70;0
+R03;81;F;64;158;110;95;68;38,4;Oui;62;80;150;31;24;5,6;150;16;110;7;Chirurgie urgente;80;460;0,08
+R04;66;M;92;180;;140;95;36,8;Non;;21;2200;6,1;9,1;4,2;141;25;12;15;Médicale;310;95;0
+R05;59;M;81;172;75;118;80;37,4;Oui;98;35;900;9,8;15,2;4,8;136;21;35;10;Chirurgie urgente;140;150;0
+R06;38;F;55;165;102;100;72;38,9;Non;85;28;1200;4,1;11;3,5;133;22;18;14;Médicale;95;60;0

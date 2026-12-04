@@ -1,0 +1,28 @@
+# Dépendances et construction
+node_modules/
+sources/dist/
+# Sorties de tests (régénérées)
+sources/tests/**/__pycache__/
+sources/tests/**/*_app.json
+sources/tests/bout_en_bout/*.R
+sources/tests/bout_en_bout/*.py.out
+sources/tests/bout_en_bout/*.out
+sources/tests/bout_en_bout/*.xlsx
+sources/tests/performance/*.csv
+sources/tests/regression/dl_*
+*.log
+# Systèmes
+.DS_Store
+Thumbs.db
+desktop.ini
+# DONNÉES : jamais de données réelles dans le dépôt
+*CONFIDENTIEL*
+*correspondance*
+*.sav
+*.dta
+donnees_reelles/
+# Exceptions : jeux synthétiques nécessaires aux exemples et aux tests (vérifiés, aucune donnée réelle)
+!exemples/*correspondance*
+!sources/tests/regression/*correspondance*
+!sources/tests/regression/formats/*.sav
+!sources/tests/regression/formats/*.dta

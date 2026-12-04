@@ -1,0 +1,82 @@
+{
+ "brut": {
+  "victoires": 31524.0,
+  "defaites": 42392.0,
+  "win_ratio": 0.743631,
+  "win_odds": 0.745819,
+  "benefice_net": -0.145594,
+  "niveau1_victoires": 10649.0,
+  "niveau1_defaites": 12048.0,
+  "egalites": 730.0,
+  "total_paires_ou_masse": 74646.0
+ },
+ "pondere_non_stratifie": {
+  "victoires": 41288.8252,
+  "defaites": 55285.5684,
+  "win_ratio": 0.746828,
+  "win_odds": 0.748856,
+  "benefice_net": -0.143605,
+  "egalites": 892.6013,
+  "total_paires_ou_masse": 97466.9949
+ },
+ "pondere_stratifie": {
+  "victoires": 7042.6624,
+  "defaites": 5453.9346,
+  "win_ratio": 1.291299,
+  "win_odds": 1.287824,
+  "benefice_net": 0.125807,
+  "egalites": 131.7097,
+  "total_paires_ou_masse": 12628.3067
+ },
+ "brut_stratifie": {
+  "victoires": 5293.0,
+  "defaites": 4119.0,
+  "win_ratio": 1.285021,
+  "win_odds": 1.28167,
+  "benefice_net": 0.123449,
+  "egalites": 98.0,
+  "total_paires_ou_masse": 9510.0
+ },
+ "n_classables": 547,
+ "n_non_classables": 53,
+ "centres_sans_paire": [
+  "E",
+  "F"
+ ],
+ "dates_incoherentes": {
+  "sortie_avant_acr": 7,
+  "extubation_avant_intubation": 5
+ },
+ "standardisation_attendue": {
+  "mrs_sortie \"06\" -> 6": 8,
+  "mrs_sortie \"02\" -> 2": 2,
+  "glasgow \"03\" -> 3": 10,
+  "pao2 kPa (<20) -> x7.50062": [
+   [
+    12.1,
+    90.8
+   ],
+   [
+    14,
+    105.0
+   ],
+   [
+    19.3,
+    144.8
+   ],
+   [
+    13.7,
+    102.8
+   ],
+   [
+    15.2,
+    114.0
+   ],
+   [
+    10.1,
+    75.8
+   ]
+  ],
+  "creatinine 1103/949/1715": "NE PAS proposer de division par 10 (valeurs plausibles)"
+ }
+}

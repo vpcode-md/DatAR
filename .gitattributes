@@ -1,0 +1,13 @@
+* text=auto eol=lf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+*.xlsx binary
+*.sav binary
+*.dta binary
+*.gz binary
+*.png binary
+*.pdf binary
+*.jpg binary
+*.tif binary
+# Jeux de test et exemples : octets conservés tels quels (fins de ligne CRLF testées)
+*.csv -text

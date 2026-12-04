@@ -1,0 +1,42 @@
+ID;Date_entree;Poids;Taille;Sexe;Diabete;Type_infection;CRP;Commentaire
+P-0001;2024-03-05;70,5;175;Homme;Oui;Nosocomiale;12;RAS
+P-0002;05/03/2024;68.2;168;Femme;Non;Communautaire;<5;FÃ©brile Ã  l'admission
+P-0003;6/3/24;72;1,72;H;oui;Nosocomiale;999;
+p-0004;2024/03/07;80 kg;181;F;O;Nosocomale;45;
+ P-0005;15 mars 2024;1 200;169;Homme;N;Communautaire;8;  double  espace
+P-0006;45356;77,3;174;Femme;1;Communautaire;999;
+P-0007;31/02/2024;64,1;160;homme;0;Nosocomiale;non fait;
+P-0008;2024-03-09;59,8;158;Femme;Non;Communautaire;3;
+P-0009;2024-03-10;91,4;185;Homme;Oui;Nosocomiale;102;
+P-0010;2024-03-11;66;165;Femme;Non;Communautaire;7;
+P-0011;2024-04-12;71,1;171;Femme;Non;Communautaire;13;
+P-0012;2024-04-13;72,2;172;Homme;Oui;Nosocomiale;14;
+P-0013;2024-04-14;73,3;173;Femme;Non;Communautaire;15;
+P-0014;2024-04-15;74,4;174;Homme;Non;Nosocomiale;16;
+P-0015;2024-04-16;75,5;175;Femme;Oui;Communautaire;17;
+P-0016;2024-04-17;76,6;176;Homme;Non;Nosocomiale;18;
+P-0017;2024-04-18;77,7;177;Femme;Non;Communautaire;19;
+P-0018;2024-04-19;78,8;178;Homme;Oui;Nosocomiale;20;
+P-0019;2024-04-20;79,9;179;Femme;Non;Communautaire;21;
+P-0020;2024-04-21;80,0;180;Homme;Non;Nosocomiale;22;
+P-0021;2024-04-22;81,1;181;Femme;Oui;Communautaire;23;
+P-0022;2024-04-23;82,2;182;Homme;Non;Nosocomiale;24;
+P-0023;2024-04-24;83,3;183;Femme;Non;Communautaire;25;
+P-0024;2024-04-25;84,4;184;Homme;Oui;Nosocomiale;26;
+P-0025;2024-04-26;60,5;160;Femme;Non;Communautaire;27;
+P-0026;2024-04-27;61,6;161;Homme;Non;Nosocomiale;28;
+P-0027;2024-04-01;62,7;162;Femme;Oui;Communautaire;29;
+P-0028;2024-04-02;63,8;163;Homme;Non;Nosocomiale;30;
+P-0029;2024-04-03;64,9;164;Femme;Non;Communautaire;31;
+P-0030;2024-04-04;65,0;165;Homme;Oui;Nosocomiale;32;
+P-0031;2024-04-05;66,1;166;Femme;Non;Communautaire;33;
+P-0032;2024-04-06;67,2;167;Homme;Non;Nosocomiale;34;
+P-0033;2024-04-07;68,3;168;Femme;Oui;Communautaire;35;
+P-0034;2024-04-08;69,4;169;Homme;Non;Nosocomiale;36;
+P-0035;2024-04-09;70,5;170;Femme;Non;Communautaire;37;
+P-0036;2024-04-10;71,6;171;Homme;Oui;Nosocomiale;38;
+P-0037;2024-04-11;72,7;172;Femme;Non;Communautaire;39;
+P-0038;2024-04-12;73,8;173;Homme;Non;Nosocomiale;40;
+P-0039;2024-04-13;74,9;174;Femme;Oui;Communautaire;41;
+P-0040;2024-04-14;75,0;175;Homme;Non;Nosocomiale;2;
+P-0041;2024-04-12;999;170;Femme;Non;Communautaire;999;
