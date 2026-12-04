@@ -1,7 +1,7 @@
 # Dépendances Python des tests de DatAR (versions avec lesquelles la suite a été validée le 29/11/2026).
 # L'application elle-même n'en a besoin d'aucune : elle tourne dans le navigateur.
 playwright==1.63.0
-numpy==2.5.3
+numpy==2.5.5
 scipy==1.18.1
 pandas==2.3.3
 statsmodels==0.15.0
