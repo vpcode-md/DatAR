@@ -81,7 +81,7 @@ jobs:
           if re.search(r'<script[^>]+src="https?:', h): sys.exit("script externe dans DatAR.html")
           print("CSP conforme :", csp)
           EOF
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with: { name: DatAR, path: "sources/dist/", retention-days: 14 }
 
   # 4. Moteur statistique contre scipy, statsmodels, scikit-learn
