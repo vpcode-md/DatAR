@@ -135,7 +135,7 @@ jobs:
         with: { python-version: "${{ env.PYTHON_VERSION }}", cache: pip, cache-dependency-path: sources/tests/requirements.txt }
       - run: npm ci --ignore-scripts && npm install --no-save --ignore-scripts axe-core@4
         working-directory: sources
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with: { name: DatAR, path: sources/dist }
       - run: pip install -r sources/tests/requirements.txt
       - run: python -m playwright install --with-deps ${{ matrix.browser }}
@@ -162,7 +162,7 @@ jobs:
           packages: any::jsonlite, any::svglite, any::cmprsk, any::nlme, any::survival, any::MASS, any::readxl, any::dplyr, any::tidyr, any::ggplot2, any::cluster, any::fmsb, any::ggalluvial, any::UpSetR, any::lme4
       - run: npm ci --ignore-scripts
         working-directory: sources
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with: { name: DatAR, path: sources/dist }
       - run: pip install -r sources/tests/requirements.txt && python -m playwright install --with-deps chromium
       - run: python sources/tests/run_ci.py interface-r
