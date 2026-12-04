@@ -5,7 +5,7 @@
   "dependencies": {
     "@tesseract.js-data/eng": "1.0.0",
     "@tesseract.js-data/fra": "1.0.0",
-    "docx": "8.5.0",
+    "docx": "9.16.2",
     "jstat": "1.9.6",
     "jszip": "3.10.2",
     "pako": "1.0.11",
