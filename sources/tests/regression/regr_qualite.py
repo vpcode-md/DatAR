@@ -60,7 +60,9 @@ async def main():
         # ---------- 3. listes de contrôle ----------
         await pg.evaluate("go('checklist')"); await pg.wait_for_timeout(600); t = await pg.inner_text("#v-checklist")
         cl = await pg.evaluate("(() => { const r = clRows(); const by = Object.fromEntries(r.map(x => [x.id, x.auto])); return { g: P.checklist.guide, n: r.length, by }; })()")
-        ok("Liste proposée d'après la fiche (cohorte observationnelle → STROBE, 27 items)", cl["g"] == "strobe" and cl["n"] == 27 and "proposée d'après la fiche" in t, str(cl)[:300])
+        # Texte des options lu directement : Firefox n'inclut pas les options d'une liste déroulante dans innerText
+        topt = await pg.evaluate("[...document.querySelectorAll('#cl-g option')].map(o => o.textContent).join(' | ')")
+        ok("Liste proposée d'après la fiche (cohorte observationnelle → STROBE, 27 items)", cl["g"] == "strobe" and cl["n"] == 27 and "proposée d'après la fiche" in topt, str(cl)[:300] + " | " + topt[:200])
         ok("Préremplissage d'après le projet : objectif et schéma (fiche), sensibilité (12e), méthodes (12a) présents ; discussion à rédiger", cl["by"]["3"] == "ok" and cl["by"]["4"] == "ok" and cl["by"]["12e"] == "ok" and cl["by"]["12a"] == "ok" and cl["by"]["18"] == "man", str(cl["by"]))
         await pg.select_option("[data-clu='13']", "fait"); await pg.fill("[data-cln='13']", "Résultats, figure 1"); await pg.dispatch_event("[data-cln='13']", "change"); await pg.wait_for_timeout(300)
         ok("Statut et emplacement saisis, tracés dans le journal des résultats", await pg.evaluate("P.checklist.items['strobe:13'].st === 'fait' && P.checklist.items['strobe:13'].note === 'Résultats, figure 1' && P.resLog.some(l => /item 13 : automatique → fait/.test(l.t))"))

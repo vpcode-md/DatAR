@@ -181,7 +181,8 @@ async def main():
         res = []
         for mac in (False, True):
             ctx = await b.new_context()
-            if mac: await ctx.add_init_script("Object.defineProperty(Navigator.prototype,'platform',{get:()=>'MacIntel'});Object.defineProperty(Navigator.prototype,'userAgentData',{get:()=>undefined});")
+            # Plateforme imposée dans les deux cas : sur une machine macOS, le cas « Windows » doit lui aussi être simulé
+            await ctx.add_init_script("Object.defineProperty(Navigator.prototype,'platform',{get:()=>'%s'});Object.defineProperty(Navigator.prototype,'userAgentData',{get:()=>undefined});" % ("MacIntel" if mac else "Win32"))
             p2 = await ctx.new_page(); await p2.goto(APP); await p2.wait_for_timeout(250); await demo(p2)
             await p2.evaluate("go('saisie'); SE.scope='all'; renderSaisie();"); await p2.click("#se-txt")
             await p2.keyboard.press("Control+ArrowRight"); a = await p2.evaluate("SE.key")
