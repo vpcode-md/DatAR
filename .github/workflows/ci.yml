@@ -55,7 +55,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: "${{ env.NODE_VERSION }}", cache: npm, cache-dependency-path: sources/package-lock.json }
       - uses: actions/setup-python@v5
-        with: { python-version: "3.8" }   # plus ancienne version de Python prise en charge par build.py
+        with: { python-version: "${{ env.PYTHON_VERSION }}" }   # build.py reste compatible avec Python 3.8, absent des machines Ubuntu 26.04 de GitHub
       - run: npm ci --ignore-scripts
         working-directory: sources
       - name: Traductions à jour (js/01_i18n.js régénéré depuis i18n/*.json, aucun texte manquant)
