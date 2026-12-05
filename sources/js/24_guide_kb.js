@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: EUPL-1.2 — Copyright (c) 2026 Vincent Pey et les contributeurs de DatAR
 /* =====================================================================
    Aide au choix des tests : fiches des tests et méthodes de DatAR (description, intérêt, situations d'usage,
    situations où le test n'est pas licite, seuils habituellement retenus, interprétation) et guide « quel test

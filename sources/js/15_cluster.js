@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: EUPL-1.2 — Copyright (c) 2026 Vincent Pey et les contributeurs de DatAR
 /* =====================================================================
    Classification non supervisée : k-means (Lloyd, k-means++), classification hiérarchique (Ward, complet, moyen, simple ;
    algorithme de la chaîne des plus proches voisins), mélanges gaussiens (EM, covariances pleines), DBSCAN, k-médoïdes (PAM,

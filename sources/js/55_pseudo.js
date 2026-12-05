@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: EUPL-1.2 — Copyright (c) 2026 Vincent Pey et les contributeurs de DatAR
 /* =====================================================================
    Pseudonymisation : détection des colonnes identifiantes, actions par
    colonne (code cohérent entre tables, suppression, généralisation,

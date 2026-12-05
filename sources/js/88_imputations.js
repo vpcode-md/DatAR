@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: EUPL-1.2 — Copyright (c) 2026 Vincent Pey et les contributeurs de DatAR
 /* =====================================================================
    Imputation multiple réutilisable (lot 3, § 2.2) : « Générer M jeux imputés pour les analyses » (MICE de M.mice :
    régression avec appariement prédictif, logistique, polytomique), jeux gardés en mémoire et dans le classeur (feuille

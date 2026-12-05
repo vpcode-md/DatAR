@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: EUPL-1.2 — Copyright (c) 2026 Vincent Pey et les contributeurs de DatAR
 /* =====================================================================
    Aide au choix des tests dans l'onglet Tableaux : bouton « Quel test choisir ? » (guide par objectif et type de
    variable, adapté à la fiche du projet et aux variables choisies), fiche de l'analyse sélectionnée, bouton « i »

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: EUPL-1.2 — Copyright (c) 2026 Vincent Pey et les contributeurs de DatAR
 /* =====================================================================
    Formats d'import supplémentaires : SPSS (.sav, .zsav), Stata (.dta 113-119), REDCap (données + dictionnaire).
    Les étiquettes de variables deviennent les libellés du dictionnaire ; les étiquettes de valeurs remplacent les codes

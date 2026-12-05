@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: EUPL-1.2 — Copyright (c) 2026 Vincent Pey et les contributeurs de DatAR
 /* =====================================================================
    Vérification de la standardisation des formats : pour chaque colonne, détection des formats mélangés ou non
    standard, et correction proposée valeur par valeur (table ancienne valeur → nouvelle valeur), appliquée et

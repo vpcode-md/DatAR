@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: EUPL-1.2 — Copyright (c) 2026 Vincent Pey et les contributeurs de DatAR
 /* =====================================================================
    Analyses de sensibilité en un clic : à partir d'une analyse (onglet Tableaux ou résultats exploratoires), l'application
    propose les variantes pertinentes, les ajoute aux résultats (liées à l'analyse principale) et compare les estimations :

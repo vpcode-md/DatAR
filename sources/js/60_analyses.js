@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: EUPL-1.2 — Copyright (c) 2026 Vincent Pey et les contributeurs de DatAR
 /* =====================================================================
    Analyses tabulaires (calcul pur, à partir d'une spécification).
    Chaque analyse renvoie un « résultat » : titre, colonnes, lignes,

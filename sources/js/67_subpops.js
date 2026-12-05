@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: EUPL-1.2 — Copyright (c) 2026 Vincent Pey et les contributeurs de DatAR
 /* ---------- Sous-population : bandeau permanent et sous-populations nommées (§ 4.4) ----------
    Le bandeau des écrans Tableaux et Figures affiche le filtre actif, l'effectif retenu sur le total, et permet de l'effacer,
    d'appliquer une sous-population enregistrée ou d'enregistrer le filtre courant sous un nom (« population principale »…).

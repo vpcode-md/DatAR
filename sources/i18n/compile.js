@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: EUPL-1.2 — Copyright (c) 2026 Vincent Pey et les contributeurs de DatAR
 /* Extraction des textes français (T(fr, en), index des méthodes, fiches des tests, avertissement) et
    production de js/01_i18n.js à partir de i18n/es.json, it.json, de.json (objets « texte français » → traduction).
    Usage : node i18n/compile.js [--missing es] */
@@ -60,6 +61,6 @@ const inner=pick(o=>o.kind==='inner'||(ALSO.has(o.fr)&&!ALSO.get(o.fr))), itpl=p
 const out={src:SRC,tpl,inner,itpl,main}; const miss={};
 LG.forEach(l=>{ out[l]=SRC.map(s=>{const t=TR[l][s]; return typeof t==='string'?t:null;}); miss[l]=out[l].filter(x=>x===null).length; });
 if(process.argv.includes('--missing')){ const l=process.argv[process.argv.indexOf('--missing')+1]; fs.writeFileSync('/tmp/i18n_missing_'+l+'.json',JSON.stringify(arr.map((o,i)=>({i,fr:o.fr,src:[...o.src]})).filter((o)=>out[l][o.i]===null))); }
-const js='/* Fichier produit par i18n/compile.js : ne pas modifier à la main. Traductions espagnole, italienne et allemande des textes de l\'interface.\n   src : textes français (clés ; {0}, {1}… = parties variables des gabarits) ; tpl : indices des gabarits ; es, it, de : traductions (null = texte anglais). */\nconst I18N = '+JSON.stringify(out)+';\n';
+const js='// SPDX-License-Identifier: EUPL-1.2 — Copyright (c) 2026 Vincent Pey et les contributeurs de DatAR\n/* Fichier produit par i18n/compile.js : ne pas modifier à la main. Traductions espagnole, italienne et allemande des textes de l\'interface.\n   src : textes français (clés ; {0}, {1}… = parties variables des gabarits) ; tpl : indices des gabarits ; es, it, de : traductions (null = texte anglais). */\nconst I18N = '+JSON.stringify(out)+';\n';
 fs.writeFileSync('js/01_i18n.js',js);
 console.log('textes',SRC.length,'gabarits',tpl.length,'manquants',JSON.stringify(miss),'taille',js.length);

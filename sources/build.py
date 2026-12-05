@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: EUPL-1.2 — Copyright (c) 2026 Vincent Pey et les contributeurs de DatAR
 import pathlib, sys, re
 A = pathlib.Path(__file__).resolve().parent; L = A / "node_modules"
 if not L.exists(): sys.exit("Installez d'abord les bibliothèques : npm install (dans ce dossier)")
@@ -48,6 +49,7 @@ def page(offline, hosted=False):
     net = "version hébergée (OCR : utilisez la version locale)" if hosted else "Fonctionne sans Internet · données traitées sur ce poste"
     views = "".join('<section class="view" id="v-' + v + '"></section>' for v in VIEWS)
     return f"""<!DOCTYPE html>
+<!-- DatAR — Copyright (c) 2026 Vincent Pey et les contributeurs de DatAR. SPDX-License-Identifier: EUPL-1.2. Licence : https://interoperable-europe.ec.europa.eu/collection/eupl/eupl-text-eupl-12 · Sources : https://github.com/vpcode-md/DatAR -->
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">{CSP if offline else ""}
 <title>DatAR — Données, Analyse et Recherche</title>
 <style>
@@ -60,7 +62,7 @@ def page(offline, hosted=False):
 {css}</style>
 {libs}
 </head><body>
-<header><span class="logo">Dat<i>AR</i></span><span class="tagline" id="hd-tag">Données, Analyse et Recherche</span><span class="author" title="Auteur de l'application">Dr Vincent Pey</span><span id="pname"></span><span class="sp"></span><span id="hd-pf" class="pill" hidden role="status"></span><button type="button" id="hd-ocr" class="pill" hidden></button><span class="muted" id="hd-net" data-hosted="{1 if hosted else 0}">{net}</span></header>
+<header><span class="logo">Dat<i>AR</i></span><span class="tagline" id="hd-tag">Données, Analyse et Recherche</span><span id="pname"></span><span class="sp"></span><span id="hd-pf" class="pill" hidden role="status"></span><button type="button" id="hd-ocr" class="pill" hidden></button><span class="muted" id="hd-net" data-hosted="{1 if hosted else 0}">{net}</span></header>
 <nav id="nav" aria-label="Navigation"></nav>
 <main id="main">{views}</main>
 <div id="toasts" aria-live="polite"></div>

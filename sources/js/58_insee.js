@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: EUPL-1.2 — Copyright (c) 2026 Vincent Pey et les contributeurs de DatAR
 /* =====================================================================
    Statut vital (INSEE) : appariement des patients d'un projet au fichier des personnes décédées de l'INSEE
    (service deces.matchid.io), puis validation, patient par patient, par le porteur du projet.

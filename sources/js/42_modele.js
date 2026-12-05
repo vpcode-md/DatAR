@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: EUPL-1.2 — Copyright (c) 2026 Vincent Pey et les contributeurs de DatAR
 /* =====================================================================
    Fusion vers une base unique à partir d'un modèle vide.
    Le modèle (fichier d'en-têtes sans données, ou fabriqué à partir des sources) fixe les colonnes de la base finale.

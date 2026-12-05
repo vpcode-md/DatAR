@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: EUPL-1.2 — Copyright (c) 2026 Vincent Pey et les contributeurs de DatAR
 /* =====================================================================
    Exploitation des modèles prédictifs : valeurs de Shapley (TreeSHAP exact « path-dependent » pour les forêts et le
    boosting, comme shap.TreeExplainer et xgboost pred_contribs ; forme exacte pour les modèles linéaires),

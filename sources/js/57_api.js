@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: EUPL-1.2 — Copyright (c) 2026 Vincent Pey et les contributeurs de DatAR
 /* =====================================================================
    Onglet « Confidentialité API » : préparer ce qui peut être envoyé à une API (Claude ou autre) et restituer
    les réponses. Niveau 1 : fiche de structure (aucune donnée individuelle). Niveau 2 : masquage réversible

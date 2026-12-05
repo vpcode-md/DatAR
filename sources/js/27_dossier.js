@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: EUPL-1.2 — Copyright (c) 2026 Vincent Pey et les contributeurs de DatAR
 /* =====================================================================
    Dossier de projet : chaque projet enregistré peut être relié à un dossier local, où l'application range tout :
      projet_DatAR.json            fiche, versions, index (lisible par un humain ou un script)

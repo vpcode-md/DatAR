@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: EUPL-1.2 — Copyright (c) 2026 Vincent Pey et les contributeurs de DatAR
 /* =====================================================================
    Modèles complémentaires : survie (Kaplan-Meier, log-rank, Cox),
    comparaisons multiples, ROC, régressions linéaire / Poisson / binomiale

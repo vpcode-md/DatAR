@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: EUPL-1.2 — Copyright (c) 2026 Vincent Pey et les contributeurs de DatAR
 /* =====================================================================
    Risques concurrents et modèle de Cox général (lot 3, § 2.6)
    - coxW : Cox pondéré, stratifié, données (début, fin], ex æquo d'Efron ou de Breslow, erreurs robustes (sandwich, grappes).

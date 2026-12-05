@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: EUPL-1.2 — Copyright (c) 2026 Vincent Pey et les contributeurs de DatAR
 /* =====================================================================
    Versions successives des données d'un projet, historique des exports, explorations gardées.
    - Chaque projet a une version active des données (V1, V2…). Importer une nouvelle extraction crée une version :

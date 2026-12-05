@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: EUPL-1.2 — Copyright (c) 2026 Vincent Pey et les contributeurs de DatAR
 /* =====================================================================
    Diagnostics des modèles (régressions linéaire, de Poisson, binomiale négative, logistique ; Cox) :
    - observations influentes : distance de Cook (> 4/n), levier (> 2p/n), résidus standardisés (|r| > 3), avec leur identifiant ;

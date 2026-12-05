@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: EUPL-1.2 — Copyright (c) 2026 Vincent Pey et les contributeurs de DatAR
 /* =====================================================================
    Projet (chargement, structure, rôles des tables, protocole, réglages)
    et Exports (classeur complet, une feuille par fichier, CSV, dictionnaire,

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: EUPL-1.2 — Copyright (c) 2026 Vincent Pey et les contributeurs de DatAR
 /* =====================================================================
    Génération de code R et Python reproduisant exactement chaque analyse
    (mêmes règles de choix des tests, mêmes filtres, mêmes seuils).

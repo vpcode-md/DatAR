@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: EUPL-1.2 — Copyright (c) 2026 Vincent Pey et les contributeurs de DatAR
 /* =====================================================================
    Saisie assistée › Image : file d'attente OCR, image par image, qui tourne en arrière-plan.
    Deux moteurs, tous deux hors ligne :

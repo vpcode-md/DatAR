@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: EUPL-1.2 — Copyright (c) 2026 Vincent Pey et les contributeurs de DatAR
 /* =====================================================================
    Analyses avancées : sélection de variables, modèles prédictifs (pénalisés, Firth, forêts, boosting),
    classification non supervisée (clusters, ACP, UMAP), données manquantes (mécanisme, imputation guidée),

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: EUPL-1.2 — Copyright (c) 2026 Vincent Pey et les contributeurs de DatAR
 /* =====================================================================
    Utilitaires : DOM, échappement, formats, notifications, dialogues,
    téléchargements (capacité « downloads » de l'artefact ou lien local).

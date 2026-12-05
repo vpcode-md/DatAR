@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: EUPL-1.2 — Copyright (c) 2026 Vincent Pey et les contributeurs de DatAR
 /* =====================================================================
    Figures (Plotly) au format revue : histogrammes avec moyenne ± ET,
    médiane, IQR et IC ; barres/points/boîtes/violons avec points

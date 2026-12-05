@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: EUPL-1.2 — Copyright (c) 2026 Vincent Pey et les contributeurs de DatAR
 /* =====================================================================
    Interface des analyses avancées : blocs de formulaire, concepteur de critères hiérarchiques, figures intégrées aux
    résultats, ajout des groupes ou des variables imputées à la base, constructeur de critères composites (Explorateur).

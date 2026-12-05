@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: EUPL-1.2 — Copyright (c) 2026 Vincent Pey et les contributeurs de DatAR
 /* =====================================================================
    Modèle de projet générique : tables, dictionnaire, listes,
    correspondances, journal des modifications, export / état.

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: EUPL-1.2 — Copyright (c) 2026 Vincent Pey et les contributeurs de DatAR
 /* =====================================================================
    Traçabilité des résultats et rapport téléchargeable.
    - Versionnage des résultats exploratoires : numéro E1, E2… , version, dates, historique des modifications
@@ -110,7 +111,7 @@ function mdEsc(s) { return String(s ?? "").replace(/\|/g, "\\|").replace(/\r?\n/
 function mdTable(R) { if (R.error) return `> ${R.error}\n`; const L = [`| ${R.cols.map(mdEsc).join(" | ")} |`, `|${R.cols.map((_, i) => i ? ":---:" : ":---").join("|")}|`];
   R.rows.forEach(r => L.push(`| ${r.c.map((x, i) => { let v = mdEsc(x); if (i === 0 && r.indent) v = "&emsp;" + v; if (r.bold && v) v = `**${v}**`; return v; }).join(" | ")} |`)); return L.join("\n") + "\n" + (R.notes || []).map(n => `\n*${mdEsc(n)}*`).join("") + "\n"; }
 function reportMD(m) { const L = []; const files = [];
-  L.push(`# ${m.titre}${m.acronyme ? ` (${m.acronyme})` : ""}`, "", `*${T("Rapport des résultats définitifs", "Final results report")} — ${T("gel n°", "freeze #")} ${m.gel.n} ${T("du", "of")} ${String(m.gel.at).slice(0, 16).replace("T", " ")} — ${T("généré le", "generated")} ${m.genere.slice(0, 16).replace("T", " ")} — DatAR ${m.trace.version} (Dr Vincent Pey)*`, "");
+  L.push(`# ${m.titre}${m.acronyme ? ` (${m.acronyme})` : ""}`, "", `*${T("Rapport des résultats définitifs", "Final results report")} — ${T("gel n°", "freeze #")} ${m.gel.n} ${T("du", "of")} ${String(m.gel.at).slice(0, 16).replace("T", " ")} — ${T("généré le", "generated")} ${m.genere.slice(0, 16).replace("T", " ")} — DatAR ${m.trace.version}*`, "");
   L.push(`## 1. ${T("Identification et enregistrement de l'étude", "Study identification and registration")}`, "");
   if (m.nonEnregistre) L.push(`> ${T("Projet non enregistré (usage rapide) : fiche d'étude non renseignée.", "Project not registered.")}`, "");
   else { L.push(`| ${T("Élément", "Item")} | ${T("Valeur", "Value")} |`, "|:---|:---|", ...m.fiche.map(([k, v]) => `| ${mdEsc(k)} | ${mdEsc(v)} |`), ""); }
@@ -139,7 +140,7 @@ async function reportDOCX(m) { const D = docx; const font = "Arial"; const run =
   const kvRow = (k, v) => new D.Paragraph({ spacing: { after: 80 }, children: [run(k + " : ", { bold: true }), run(v)] }); const small = t => new D.Paragraph({ spacing: { after: 120 }, children: [run(t, { size: 16, color: "666666" })] });
   const img = (png, w, h, maxW = 600) => { const bytes = Uint8Array.from(atob(png.split(",")[1]), c => c.charCodeAt(0)); const ratio = w && h ? h / w : 0.7; return new D.Paragraph({ children: [new D.ImageRun({ type: png.includes("image/jpeg") ? "jpg" : "png", data: bytes, transformation: { width: maxW, height: Math.round(maxW * ratio) } })] }); };
   const ch = [new D.Paragraph({ spacing: { after: 120 }, children: [run(m.titre, { size: 32, bold: true })] }), ...(m.acronyme ? [para(m.acronyme, { bold: true, size: 26 })] : []),
-    para(`${T("Rapport des résultats définitifs", "Final results report")} — ${T("gel n°", "freeze #")} ${m.gel.n} ${T("du", "of")} ${String(m.gel.at).slice(0, 16).replace("T", " ")} — ${T("généré le", "generated")} ${m.genere.slice(0, 16).replace("T", " ")} — DatAR ${m.trace.version} (Dr Vincent Pey)`, { italics: true, size: 18 })];
+    para(`${T("Rapport des résultats définitifs", "Final results report")} — ${T("gel n°", "freeze #")} ${m.gel.n} ${T("du", "of")} ${String(m.gel.at).slice(0, 16).replace("T", " ")} — ${T("généré le", "generated")} ${m.genere.slice(0, 16).replace("T", " ")} — DatAR ${m.trace.version}`, { italics: true, size: 18 })];
   ch.push(h1(T("1. Identification et enregistrement de l'étude", "1. Study identification and registration"))); if (m.nonEnregistre) ch.push(para(T("Projet non enregistré (usage rapide) : fiche d'étude non renseignée.", "Project not registered."), { italics: true })); else m.fiche.forEach(([k, v]) => ch.push(kvRow(k, v)));
   ch.push(h1(T("2. Traçabilité des analyses", "2. Analysis traceability")), para(`${T("Version de DatAR", "DatAR version")} : ${m.trace.version}. ${T("Gel", "Freeze")} n° ${m.trace.gel} ${T("du", "of")} ${String(m.trace.gelAt).slice(0, 16).replace("T", " ")}.`));
   ch.push(...docxTable({ title: T("Dates et versions des résultats définitifs", "Dates and versions of final results"), cols: [T("Élément", "Item"), T("Résultat", "Result"), T("Titre", "Title"), T("Version", "Version"), T("Créé le", "Created"), T("Version du", "Version date"), T("Figé le", "Frozen")], rows: m.trace.rows.map(c => ({ c })), notes: [] }));

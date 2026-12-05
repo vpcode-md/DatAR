@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: EUPL-1.2 — Copyright (c) 2026 Vincent Pey et les contributeurs de DatAR
 /* =====================================================================
    Variables calculées : moteur (sans accès au DOM).
    - Formules entre variables : analyseur d'expressions maison (pas d'eval, interdit par la CSP) ;

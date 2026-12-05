@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: EUPL-1.2 — Copyright (c) 2026 Vincent Pey et les contributeurs de DatAR
 /* ---------- Diagramme alluvial standardisé (Sankey ; lot 3, § 2.10) ----------
    Variable ordinale mesurée à 2 ou 3 temps (spec.vars, dans l'ordre), par groupe (spec.group, facultatif).
    Masses : poids individuels (opts.wvar) ; standardisation directe sur une strate (opts.stdBy, ex. centre) : chaque groupe est repondéré

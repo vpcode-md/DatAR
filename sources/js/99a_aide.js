@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: EUPL-1.2 — Copyright (c) 2026 Vincent Pey et les contributeurs de DatAR
 /* =====================================================================
    Aide : mode d'emploi structuré selon le menu (sommaire, recherche plein texte).
    ===================================================================== */

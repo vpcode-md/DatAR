@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: EUPL-1.2 — Copyright (c) 2026 Vincent Pey et les contributeurs de DatAR
 /* =====================================================================
    Index bilingue des termes de méthodologie et de statistique (analyseur de méthodes).
    Chaque entrée : k (clé), c (catégorie), t (expressions reconnues, anglais et français), n [nom FR, nom EN],

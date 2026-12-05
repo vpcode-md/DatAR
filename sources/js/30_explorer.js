@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: EUPL-1.2 — Copyright (c) 2026 Vincent Pey et les contributeurs de DatAR
 /* =====================================================================
    Explorateur (à la manière de Data Wrangler / jamovi) : grille paginée,
    profil de variable, réglage du type de mesure, recodage, édition.

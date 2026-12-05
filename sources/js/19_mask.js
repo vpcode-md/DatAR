@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: EUPL-1.2 — Copyright (c) 2026 Vincent Pey et les contributeurs de DatAR
 /* =====================================================================
    Confidentialité des envois vers une API (Claude ou autre) : masquage réversible par une clé locale.
    - identifiants → jetons HMAC-SHA-256 (clé secrète) ; table jeton → identifiant gardée dans la clé ;

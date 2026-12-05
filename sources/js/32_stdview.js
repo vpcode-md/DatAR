@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: EUPL-1.2 — Copyright (c) 2026 Vincent Pey et les contributeurs de DatAR
 /* =====================================================================
    Onglet « Standardisation » : vérification des formats de toutes les colonnes (moteur SC, 21_stdcheck.js),
    corrections proposées valeur par valeur, modifiables, appliquées sur demande et inscrites au journal.

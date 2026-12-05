@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: EUPL-1.2 — Copyright (c) 2026 Vincent Pey et les contributeurs de DatAR
 /* ---------- Sensibilité « retrait de chaque grappe à tour de rôle » (leave-one-cluster-out, lot 3, § 2.8) ----------
    opts.loco = variable de grappe (ex. centre). L'analyse principale est entièrement refaite sans chaque grappe (score de propension,
    poids et critère recalculés) ; tableau et graphique en points avec la ligne de référence de l'estimation globale.

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: EUPL-1.2 — Copyright (c) 2026 Vincent Pey et les contributeurs de DatAR
 /* =====================================================================
    Paramètres de l'application (onglet « Paramètres ») : thème clair ou sombre, langue, réglages d'analyse,
    accès à un LLM par clé API (Claude, ou tout service compatible OpenAI, y compris un serveur local),

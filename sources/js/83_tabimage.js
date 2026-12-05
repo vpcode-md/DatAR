@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: EUPL-1.2 — Copyright (c) 2026 Vincent Pey et les contributeurs de DatAR
 /* =====================================================================
    Tableaux en image (PNG ou SVG), au format revue (trois filets), comme les figures ; marque « DL » discrète.
    Marque DatAR : un « DA » de quelques pixels, presque transparent, dans le coin supérieur droit des figures

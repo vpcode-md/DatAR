@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: EUPL-1.2 — Copyright (c) 2026 Vincent Pey et les contributeurs de DatAR
 /* =====================================================================
    Onglet « Variables calculées » (groupe Données) : nouvelle colonne obtenue par une formule (IMC…),
    par un score à points construit sur les variables, ou par un score usuel (SOFA, IGS II, EuroSCORE II…).

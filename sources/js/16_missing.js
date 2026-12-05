@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: EUPL-1.2 — Copyright (c) 2026 Vincent Pey et les contributeurs de DatAR
 /* =====================================================================
    Données manquantes : estimation EM de la loi normale multivariée, test MCAR de Little, facteurs associés au fait
    d'être manquant (MAR), choix des prédicteurs d'imputation (comme mice::quickpred), règles de décision selon la

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: EUPL-1.2 — Copyright (c) 2026 Vincent Pey et les contributeurs de DatAR
 /* =====================================================================
    Onglet « Mes projets » : liste de toutes les fiches enregistrées (registre de ce navigateur) et, pour le projet ouvert,
    inventaire complet — données et leurs versions, fusions, explorations et journal, analyses, résultats définitifs et gels,

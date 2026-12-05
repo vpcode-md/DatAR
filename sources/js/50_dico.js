@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: EUPL-1.2 — Copyright (c) 2026 Vincent Pey et les contributeurs de DatAR
 /* =====================================================================
    Dictionnaire des variables (édition, contrôle) et variables non
    collectées (lieux de recueil, grille de recueil, réimport).

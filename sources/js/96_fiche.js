@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: EUPL-1.2 — Copyright (c) 2026 Vincent Pey et les contributeurs de DatAR
 /* =====================================================================
    Enregistrement et suivi du projet : fiche (titre, acronyme, objectif, critères de jugement, méthode prévue,
    caractéristiques de l'étude), étapes de suivi, journal du projet, registre des fiches du navigateur, usage rapide,

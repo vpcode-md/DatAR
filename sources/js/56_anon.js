@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: EUPL-1.2 — Copyright (c) 2026 Vincent Pey et les contributeurs de DatAR
 /* =====================================================================
    Pseudonymisation renforcée (étape de l'onglet Pseudonymisation) : stratégies facultatives sur les
    quasi-identifiants — âge en classes, dates en délais (ou mois et année), code postal ramené au département,

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: EUPL-1.2 — Copyright (c) 2026 Vincent Pey et les contributeurs de DatAR
 /* =====================================================================
    Listes de contrôle des recommandations de publication (réseau EQUATOR) : STROBE (études observationnelles),
    CONSORT 2010 (essais randomisés), STARD 2015 (précision diagnostique), TRIPOD (modèles prédictifs).

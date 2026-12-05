@@ -24,7 +24,7 @@ async def main():
         pg = await ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)[:200])); await pg.goto(APP); await pg.wait_for_timeout(400)
         # ---------- nom, auteur, avertissement ----------
         h = await pg.inner_text("header")
-        ok("En-tête : DatAR, « Données, Analyse et Recherche », Dr Vincent Pey, « Fonctionne sans Internet »", "DatAR" in h and "Données, Analyse et Recherche" in h and "Dr Vincent Pey" in h and "Fonctionne sans Internet" in h and await pg.title() == "DatAR — Données, Analyse et Recherche", h)
+        ok("En-tête : DatAR, « Données, Analyse et Recherche », « Fonctionne sans Internet », sans nom d'auteur (réservé à « À propos et licence »)", "DatAR" in h and "Données, Analyse et Recherche" in h and "Vincent Pey" not in h and "Fonctionne sans Internet" in h and await pg.title() == "DatAR — Données, Analyse et Recherche", h)
         ok("Avertissement affiché au premier lancement (bandeau non bloquant)", await pg.locator("#disc-ban").count() == 1)
         await pg.click("#disc-read"); await pg.wait_for_selector(".dlg"); t = await pg.inner_text(".dlg")
         ok("Avertissement complet : responsabilité de l'utilisateur, aucune responsabilité du développeur, fuite de données, but non lucratif, éthique, pas un dispositif médical, EUPL", all(k in t for k in ["seule responsabilité de l'utilisateur", "ne peut en aucun cas être tenu responsable", "fuite", "aucun revenu", "éthique", "dispositif médical", "EUPL"]), t[:300])

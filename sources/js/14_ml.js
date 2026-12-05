@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: EUPL-1.2 — Copyright (c) 2026 Vincent Pey et les contributeurs de DatAR
 /* =====================================================================
    Modélisation multivariée et apprentissage : sélection pas à pas (AIC, BIC, p), stabilité par bootstrap,
    régressions pénalisées (ridge, lasso, elastic net, descente de coordonnées comme glmnet), régression logistique

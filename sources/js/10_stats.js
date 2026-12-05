@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: EUPL-1.2 — Copyright (c) 2026 Vincent Pey et les contributeurs de DatAR
 /* =====================================================================
    Moteur statistique (navigateur et Node). Dépend de jStat pour les
    fonctions de répartition. Chaque fonction renvoie un objet explicite ;

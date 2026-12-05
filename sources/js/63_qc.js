@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: EUPL-1.2 — Copyright (c) 2026 Vincent Pey et les contributeurs de DatAR
 /* =====================================================================
    Contrôle qualité systématique de chaque test et de chaque modèle : métriques standardisées, avec un niveau
    (conforme, information, attention, alerte) et une explication. Rien n'est interdit : les alertes guident la lecture.

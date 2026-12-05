@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: EUPL-1.2 — Copyright (c) 2026 Vincent Pey et les contributeurs de DatAR
 /* =====================================================================
    Résultats exploratoires → définitifs ; méthodologie statistique et
    texte des résultats générés automatiquement d'après les éléments

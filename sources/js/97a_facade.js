@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: EUPL-1.2 — Copyright (c) 2026 Vincent Pey et les contributeurs de DatAR
 /* =====================================================================
    Façade publique window.DatAR : point d'entrée stable pour une intégration future
    (portail d'un entrepôt de données de santé, page intranet qui embarque la version hébergée,

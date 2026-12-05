@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: EUPL-1.2 — Copyright (c) 2026 Vincent Pey et les contributeurs de DatAR
 /* ---------- Risques concurrents (lot 3, § 2.6) ----------
    Statut à trois modalités ou plus : évènement d'intérêt (opts.event), censure (opts.cens), les autres = évènements concurrents
    (ou opts.compet : liste « a;b »). Présentation « cif » : incidence cumulée d'Aalen-Johansen par groupe (pondérée si opts.wvar),

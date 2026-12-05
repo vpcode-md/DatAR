@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: EUPL-1.2 — Copyright (c) 2026 Vincent Pey et les contributeurs de DatAR
 /* =====================================================================
    Analyseur de méthodes : on colle la section « Methods » d'un article (en anglais ou en français) ;
    les termes de méthodologie et de statistique sont repérés à partir de l'index (23_methods_idx.js) et chacun

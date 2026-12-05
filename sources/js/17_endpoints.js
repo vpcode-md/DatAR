@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: EUPL-1.2 — Copyright (c) 2026 Vincent Pey et les contributeurs de DatAR
 /* =====================================================================
    Critères de jugement complexes : comparaison hiérarchique par paires (win ratio de Pocock, win odds, bénéfice net
    de Buyse, test de Finkelstein-Schoenfeld, variance asymptotique des statistiques U de Bebu et Lachin / Dong),

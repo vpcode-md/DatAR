@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: EUPL-1.2 — Copyright (c) 2026 Vincent Pey et les contributeurs de DatAR
 /* =====================================================================
    Calcul en arrière-plan des analyses longues (Web Worker) avec barre de progression.
    Le worker exécute le même code que la page (bibliothèques jStat et UMAP + moteur de DatAR), reçoit une copie des

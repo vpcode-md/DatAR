@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: EUPL-1.2 — Copyright (c) 2026 Vincent Pey et les contributeurs de DatAR
 /* =====================================================================
    Code R et Python des analyses avancées : sélection de variables, modèles prédictifs,
    classification non supervisée, données manquantes, sous-groupes, critère hiérarchique.

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: EUPL-1.2 — Copyright (c) 2026 Vincent Pey et les contributeurs de DatAR
 /* =====================================================================
    Saisie assistée : reconnaissance de valeurs dans un texte collé ou
    dans une image (OCR Tesseract.js exécuté localement), validation
