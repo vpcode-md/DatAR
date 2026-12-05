@@ -2,7 +2,10 @@
 /* =====================================================================
    Navigation (onglets, adresse #onglet), aide, démarrage.
    ===================================================================== */
-const VIEWS = () => [
+const VIEWS = () => VIEWS0().map(g => ({ ...g, items: g.items.filter(x => x[0] !== "insee" || inseeOn()) }));
+/** Statut vital INSEE (fichier français des décès) : onglet proposé seulement dans l'interface en français. */
+const inseeOn = () => (SET.lang || "fr") === "fr";
+const VIEWS0 = () => [
   { g: T("1. Projet", "1. Project"), h: T("enregistrer, planifier", "register, plan"), items: [["projets", T("Mes projets", "My projects"), renderProjets, T("Liste des projets, dossier de projet, versions des données", "Projects, project folder, data versions")], ["projet", T("Projet", "Project"), renderProjet, T("Fiche du projet, ajout des données, tables", "Project sheet, data, tables")], ["plan", T("Plan d'analyse", "Analysis plan"), renderPlan, T("Plan d'analyse statistique daté, avant l'analyse", "Dated statistical analysis plan")]] },
   { g: T("2. Constituer la base", "2. Build the base"), h: T("réunir, compléter", "merge, complete"), items: [["modele", T("Fusion : base unique", "Merge: single base"), renderModele, T("Réunir plusieurs fichiers en une base unique au format d'un modèle", "Merge several files into a single base following a template")], ["controle", T("Contrôle de fusion", "Fusion control"), renderControle, T("Correspondances, concordance, cohérence, agrégation", "Mappings, agreement, consistency, aggregation")], ["candidats", T("Variables candidates", "Candidate variables"), renderCandidats, T("Variables des sources absentes du recueil", "Source variables not in the target")], ["saisie", T("Saisie assistée", "Assisted entry"), renderSaisie, T("Compléter à partir de comptes rendus ou d'images (OCR)", "Fill from reports or images (OCR)")], ["insee", T("Statut vital (INSEE)", "Vital status (INSEE)"), renderInsee, T("Décès retrouvés dans le fichier INSEE (matchID)", "Deaths from the INSEE file (matchID)")]] },
   { g: T("3. Préparer les données", "3. Prepare the data"), h: T("vérifier, corriger, dériver", "check, fix, derive"), items: [["explorer", T("Explorateur", "Explorer"), renderExplorer, T("Profil de chaque variable, anomalies, corrections", "Variable profiles, anomalies, corrections")], ["dico", T("Dictionnaire", "Dictionary"), renderDico, T("Libellés, types, unités, valeurs autorisées", "Labels, types, units, allowed values")], ["std", T("Standardisation", "Standardisation"), renderStd, T("Formats de dates, nombres, modalités", "Date, number and category formats")], ["calc", T("Variables calculées", "Computed variables"), renderCalc, T("Formules et scores", "Formulas and scores")], ["noncoll", T("Non collectées", "Not collected"), renderNonCollectees, T("Variables prévues mais non recueillies", "Planned but not collected variables")]] },
@@ -19,6 +22,7 @@ function buildNav() {
 function updateNav() {
   const dis = !P.loaded; $$("#nav a").forEach(a => { const id = a.id.slice(4); a.classList.toggle("dis", dis && !["projets", "projet", "plan", "aide", "params", "methodes"].includes(id)); });
   $("#pname").textContent = P.loaded || isRegistered() ? projTitleLine() : T("aucun projet", "no project");
+  if (typeof navSteps === "function") navSteps();
 }
 function go(name) {
   const all = VIEWS().flatMap(g => g.items); const v = all.find(x => x[0] === name) || all[0]; CUR = v[0];
@@ -48,7 +52,14 @@ window.addEventListener("popstate", () => { const h = location.hash.slice(1) || 
 window.addEventListener("hashchange", () => { const h = location.hash.slice(1); if (h && h !== CUR) goNoPush(h); });
 /* Clavier : les boutons « Choisir un fichier » (étiquettes contenant un champ fichier caché) s'ouvrent avec Entrée ou Espace. */
 document.addEventListener("keydown", e => { if (e.key !== "Enter" && e.key !== " ") return; const l = e.target && e.target.closest && e.target.closest("label.btn"); if (!l) return; const i = l.querySelector("input[type=file]"); if (i) { e.preventDefault(); i.click(); } });
+/* Largeurs réglables : séparateur entre les options et les résultats (Tableaux, Figures) et colonnes des tableaux de résultats,
+   posés dès qu'ils apparaissent à l'écran (les résultats arrivent parfois après le calcul en arrière-plan). */
+function gridEnhance(root) { if (!root || !root.querySelectorAll) return; if (typeof tabGuideEnsure === "function") tabGuideEnsure();
+  root.querySelectorAll(".an:not(.has-split)").forEach(an => { const opt = an.querySelector(":scope > .an-opt"); if (!opt) return;
+    paneSplitter(an, { key: "an_" + (an.closest(".view") || {}).id, cssVar: "--an-w", side: "left", def: 330, min: 260, max: 640, label: T("Largeur du panneau des options", "Width of the options panel"), auto: () => 330 }); });
+  root.querySelectorAll("table.jt").forEach(t => { if (t.__cr) return; t.__cr = 1; const head = t.tHead ? [...t.tHead.rows[t.tHead.rows.length - 1].cells].map(c => c.textContent.trim()).join("|") : ""; colResizable(t, "jt:" + head, (th, i) => String(i)); }); }
 document.addEventListener("DOMContentLoaded", () => {
+  try { const main = $("#main"); if (main && typeof MutationObserver !== "undefined") new MutationObserver(ms => { if (ms.some(m => m.addedNodes.length)) gridEnhance(main); }).observe(main, { childList: true, subtree: true }); } catch (e) { /* rien */ }
   appInit(); buildNav(); const h = location.hash.slice(1); CUR = h || (registreLire().length ? "projets" : "projet"); goNoPush(CUR); try { history.replaceState(null, "", "#" + CUR); } catch (e) { }
   const libs = { XLSX: window.XLSX, Plotly: window.Plotly, docx: window.docx, JSZip: window.JSZip, jStat: window.jStat }; const miss = Object.entries(libs).filter(([, v]) => !v).map(([k]) => k);
   if (miss.length) toast(T("Bibliothèques non chargées : ", "Libraries not loaded: ") + miss.join(", ") + T(". Certaines fonctions seront indisponibles.", ". Some features unavailable."), "warn", 9000);

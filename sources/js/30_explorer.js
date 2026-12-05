@@ -3,7 +3,16 @@
    Explorateur (à la manière de Data Wrangler / jamovi) : grille paginée,
    profil de variable, réglage du type de mesure, recodage, édition.
    ===================================================================== */
-const EX = { table: null, page: 0, per: 50, sel: null, q: "", sortCol: null, sortDir: 1, filters: [], onlyIssues: false, row: null };
+const EX = { table: null, page: 0, per: 50, sel: null, q: "", sortCol: null, sortDir: 1, filters: [], cf: {}, cc: {}, hide: {}, onlyIssues: false, row: null };
+/** Comparaison pour le tri : nombres dans l'ordre numérique (y compris codes 0/1 des binaires et codes des catégories), sinon ordre alphabétique « naturel » ; manquants à la fin. */
+const exCmp = (x, y) => { const a = num(x), b = num(y); return isFinite(a) && isFinite(b) ? a - b : String(x).localeCompare(String(y), "fr", { numeric: true }); };
+/** Filtres de colonne de l'Explorateur convertis au format des sous-populations ({ v, op, val }) ; null si une sélection n'est pas exprimable (valeurs vides mêlées à d'autres). */
+function exColFilters() { const out = []; let lost = false;
+  Object.entries(EX.cf).forEach(([c, ks]) => { if (!Array.isArray(ks)) return; const vals = ks.filter(k => k !== CF_EMPTY); const emp = ks.includes(CF_EMPTY);
+    if (!vals.length) out.push({ v: c, op: "manquant", val: "" }); else { if (emp) lost = true; out.push(vals.length === 1 ? { v: c, op: "=", val: vals[0] } : { v: c, op: "parmi", val: vals.join("|") }); } });
+  Object.entries(EX.cc).forEach(([c, k]) => { if (!k) return; if (k.op === "entre") out.push({ v: c, op: "≥", val: k.a }, { v: c, op: "≤", val: k.b }); else out.push({ v: c, op: k.op, val: k.a }); });
+  return { filters: out, lost }; }
+const exAllFilters = () => [...EX.filters, ...exColFilters().filters];
 
 /* Cache des profils : recalculés seulement si la table, le journal ou le dictionnaire de la variable changent (sinon chaque clic recalculait toutes les colonnes). */
 const PROF_CACHE = new WeakMap();
@@ -13,7 +22,7 @@ function profileCached(tableName, col) {
   const pr = profile(tableName, col); m.set(col, { key, p: pr }); return pr;
 }
 function profile(tableName, col, rowsOverride) {
-  const t = P.tables[tableName]; const rows = rowsOverride || t.rows; const d = dico(tableName, col) || {}; const nat = d.Nature || "nominale";
+  const t = P.tables[tableName]; const rows = rowsOverride || t.rows; const d = dico(tableName, col) || {}; const nat = NAT_BASE[d.Nature] || d.Nature || "nominale";
   const vals = rows.map(r => r[col]); const miss = vals.filter(isMissing).length; const n = vals.length - miss;
   const out = { table: tableName, col, nat, n, N: vals.length, miss, pmiss: vals.length ? miss / vals.length : 0, dico: d, hasDico: !!(d && (d.Description || d.Valeurs_autorisees || d.Type)), issues: [] };
   const present = vals.filter(v => !isMissing(v));
@@ -39,7 +48,7 @@ function profile(tableName, col, rowsOverride) {
   if (!out.hasDico) out.issues.push(T("Pas de définition au dictionnaire", "No dictionary definition"));
   return out;
 }
-const NAT_BADGE = { continue: ["C", "Continue"], ordinale: ["O", "Ordinale"], nominale: ["N", "Nominale"], binaire: ["B", "Binaire"], date: ["D", "Date"], id: ["ID", "Identifiant"], texte: ["T", "Texte"] };
+const NAT_BADGE = { continue: ["C", "Continue"], ordinale: ["O", "Ordinale"], nominale: ["Cat", "Catégorielle"], binaire: ["B", "Binaire"], date: ["D", "Date"], id: ["ID", "Identifiant"], texte: ["T", "Texte"], duree: ["Dur", "Durée / délai"], comptage: ["N", "Comptage"], pourcentage: ["%", "Pourcentage"], heure: ["H", "Heure"], multiple: ["M", "Réponses multiples"] };
 const badge = nat => `<span class="nb nb-${nat}" title="${esc((NAT_BADGE[nat] || ["?", nat])[1])}">${(NAT_BADGE[nat] || ["?"])[0]}</span>`;
 
 function renderExplorer() {
@@ -53,7 +62,7 @@ function renderExplorer() {
    <aside class="ex-side">
      <label class="lab">${T("Table", "Table")}<select id="ex-t">${P.order.filter(n => P.tables[n].role !== "archive" || EX.showArch || n === EX.table).map(n => `<option ${n === EX.table ? "selected" : ""} value="${esc(n)}">${esc(n)} · ${esc(roleLabel(P.tables[n].role))} (${P.tables[n].rows.length})</option>`).join("")}</select></label>
      ${P.order.some(n => P.tables[n].role === "archive") ? `<label class="chk small"><input type="checkbox" id="ex-arch" ${EX.showArch ? "checked" : ""}> ${T(`Afficher les sources archivées (${P.order.filter(n => P.tables[n].role === "archive").length})`, "Show archived sources")}</label>` : ""}
-     ${(() => { const n = P.dico.filter(d => d.Commentaire === TYPE_CHK && P.tables[d.Feuille] && P.tables[d.Feuille].cols.includes(d.Variable)).length; return n ? `<p class="warnd small" style="padding:4px 8px">${T(`Types à vérifier : ${n} variable(s) à codes entiers peu nombreux typée(s) nominale ou ordinale (Dictionnaire, commentaire « à vérifier »).`, `Types to check: ${n} variable(s).`)} <button class="btn xs" data-go="dico">${T("Dictionnaire", "Dictionary")}</button></p>` : ""; })()}
+     ${(() => { const n = P.dico.filter(d => d.Commentaire === TYPE_CHK && P.tables[d.Feuille] && P.tables[d.Feuille].cols.includes(d.Variable)).length; return n ? `<p class="warnd small" style="padding:4px 8px">${T(`Types à vérifier : ${n} variable(s) à codes entiers peu nombreux typée(s) catégorielle ou ordinale (Dictionnaire, commentaire « à vérifier »).`, `Types to check: ${n} variable(s).`)} <button class="btn xs" data-go="dico">${T("Dictionnaire", "Dictionary")}</button></p>` : ""; })()}
      <input id="ex-q" type="search" placeholder="${T("Rechercher une variable", "Search a variable")}" value="${esc(EX.q)}">
      <label class="chk"><input type="checkbox" id="ex-iss" ${EX.onlyIssues ? "checked" : ""}> ${T("Seulement les variables à problème", "Only variables with issues")}</label>
      <ul class="vlist" role="listbox" aria-label="${T("Variables", "Variables")}">${shown.map(c => { const p = profs[c]; return `<li class="${c === EX.sel ? "on" : ""}" data-c="${esc(c)}" tabindex="0" role="option" aria-selected="${c === EX.sel}">${badge(p.nat)}<span class="vn">${esc(c)}</span>
@@ -61,15 +70,15 @@ function renderExplorer() {
    </aside>
    <section class="ex-main">
      <div class="ex-tools"><span class="muted">${t.rows.length} ${T("lignes", "rows")} · ${t.cols.length} ${T("variables", "variables")}</span>
-       <button class="btn sm" id="ex-filt">${T("Filtrer les lignes", "Filter rows")}${EX.filters.length ? ` (${EX.filters.length})` : ""}</button>
+       <button class="btn sm" id="ex-filt" title="${T("Sous-population : conditions sur plusieurs variables", "Subset: conditions on several variables")}">${T("Filtrer les lignes", "Filter rows")}${EX.filters.length ? ` (${EX.filters.length})` : ""}</button><button class="btn sm" id="ex-cols" aria-haspopup="dialog" title="${T("Choisir les colonnes (variables) affichées dans la grille", "Choose the columns shown")}">${T("Colonnes", "Columns")} (${t.cols.length - (EX.hide[EX.table] || []).filter(c => t.cols.includes(c)).length}/${t.cols.length})</button>
        <button class="btn sm" id="ex-rec">${T("Recoder / créer une variable", "Recode / new variable")}</button><button class="btn sm" id="ex-rs">${T("Restructurer (large ↔ long)", "Reshape (wide ↔ long)")}</button><button class="btn sm" id="ex-ep">${T("Critère composite", "Composite endpoint")}</button><button class="btn sm" id="ex-keep" ${EX.sel ? "" : "disabled"}>${T("Garder cette exploration", "Keep this exploration")}</button>
        <button class="btn sm" id="ex-delrow" ${isFinite(EX.row) && EX.row !== null && t.rows[EX.row] ? "" : "disabled"}>${isFinite(EX.row) && EX.row !== null && t.rows[EX.row] ? T(`Supprimer la ligne ${EX.row + 1}`, `Delete row ${EX.row + 1}`) : T("Supprimer la ligne (cliquez sur son numéro)", "Delete row (click its number)")}</button><button class="btn sm" id="ex-dedup">${T("Supprimer les doublons exacts", "Delete exact duplicates")}</button>${(P.deleted || []).some(x => x.table === EX.table) ? `<button class="btn sm" id="ex-undel">${T("Rétablir la dernière suppression", "Undo last deletion")}</button>` : ""}
-       <span class="muted">${T("Double-clic (ou Entrée) sur une cellule pour la modifier ; une cellule vidée puis validée par Entrée devient « manquant ». Chaque modification est journalisée.", "Double-click a cell to edit; an emptied cell validated with Enter becomes missing. Every change is logged.")}</span></div>
+       ${colFitBtns("ex")}<span class="muted">${T("▾ dans un en-tête : filtrer et trier comme dans un tableur ; bord d'un en-tête : glisser pour élargir. ", "▾ in a header: filter and sort; header edge: drag to resize. ")}${T("Double-clic (ou Entrée) sur une cellule pour la modifier ; une cellule vidée puis validée par Entrée devient « manquant ». Chaque modification est journalisée.", "Double-click a cell to edit; an emptied cell validated with Enter becomes missing. Every change is logged.")}</span></div>
      <div class="grid-wrap" id="ex-grid"></div>
      ${(P.explos || []).length ? `<details class="card ex-kept"><summary>${T("Explorations gardées", "Kept explorations")} (${P.explos.length})</summary><div id="ex-kl">${exploListHTML(true)}</div></details>` : ""}
    </section>
    <aside class="ex-prof" id="ex-prof">${EX.sel ? "" : `<p class="muted">${T("Sélectionnez une variable pour voir son profil.", "Select a variable to see its profile.")}</p>`}</aside></div>`;
-  $("#ex-t").onchange = e => { EX.table = e.target.value; EX.page = 0; EX.sel = null; EX.filters = []; renderExplorer(); };
+  $("#ex-t").onchange = e => { EX.table = e.target.value; EX.page = 0; EX.sel = null; EX.filters = []; EX.cf = {}; EX.cc = {}; renderExplorer(); };
   $$("[data-go]", host).forEach(b => b.onclick = () => go(b.dataset.go));
   const ea = $("#ex-arch", host); if (ea) ea.onchange = () => { EX.showArch = ea.checked; if (!ea.checked && P.tables[EX.table].role === "archive") EX.table = P.cible; renderExplorer(); };
   $("#ex-q").oninput = debounce(e => { EX.q = e.target.value; renderExplorer(); $("#ex-q").focus(); });
@@ -85,6 +94,11 @@ function renderExplorer() {
     if (!dups.length) { toast(T("Aucun doublon exact (toutes les colonnes identiques).", "No exact duplicate."), "ok"); return; } exDeleteRows(EX.table, dups, T("doublon exact (toutes les colonnes identiques à une ligne précédente)", "exact duplicate")); };
   const ud = $("#ex-undel", host); if (ud) ud.onclick = () => exUndoDelete(EX.table);
   $("#ex-keep").onclick = () => exploKeep(); const kl = $("#ex-kl", host); if (kl) bindExploList(kl, () => renderExplorer());
+  $("#ex-cols").onclick = async e => { const hid = new Set(EX.hide[EX.table] || []); const r = await cfMenu(e.currentTarget, T("Colonnes affichées", "Columns shown"), t.cols.map(c => [c, `${c}${label(EX.table, c) !== c ? " — " + label(EX.table, c) : ""}`]), t.cols.filter(c => !hid.has(c)), { sort: false });
+    if (!r) return; EX.hide[EX.table] = r.keys ? t.cols.filter(c => !r.keys.includes(c)) : []; renderExplorer(); const b = $("#ex-cols"); if (b) b.focus(); };
+  colFitBind("ex", () => $("#ex-grid table.grid"), host);
+  const exc = $(".ex", host); paneSplitter(exc, { key: "ex_l", cssVar: "--ex-l", side: "left", def: 250, min: 170, max: 520, label: T("Largeur de la liste des variables", "Width of the variable list"), auto: () => textFitWidth($$(".vlist li .vn", host), 130) });
+  paneSplitter(exc, { key: "ex_r", cssVar: "--ex-r", side: "right", def: 340, min: 240, max: 720, label: T("Largeur du profil de la variable", "Width of the variable profile"), auto: () => 340 });
   renderGrid(); if (EX.sel && t.cols.includes(EX.sel)) renderProfile(EX.table, EX.sel);
 }
 function roleLabel(r) { return ({ cible: T("cible", "target"), source: T("source", "source"), detail: T("détail", "detail"), autre: T("autre", "other"), archive: T("source archivée", "archived source") })[r] || r; }
@@ -93,12 +107,26 @@ function renderGrid() {
   const t = P.tables[EX.table]; const host = $("#ex-grid");
   let idx = t.rows.map((r, i) => i);
   if (EX.filters.length) { const keep = new Set(applyFilters(t.rows.map((r, i) => ({ ...r, __i: i })), EX.filters).map(r => r.__i)); idx = idx.filter(i => keep.has(i)); }
-  if (EX.sortCol) { const c = EX.sortCol, nat = nature(EX.table, c); idx.sort((a, b) => { const x = t.rows[a][c], y = t.rows[b][c]; if (isMissing(x)) return 1; if (isMissing(y)) return -1; return (nat === "continue" ? num(x) - num(y) : String(x).localeCompare(String(y), "fr")) * EX.sortDir; }); }
+  Object.keys(EX.cf).forEach(c => { if (!t.cols.includes(c)) delete EX.cf[c]; }); Object.keys(EX.cc).forEach(c => { if (!t.cols.includes(c)) delete EX.cc[c]; });
+  const idx0 = idx; const G = (i, c) => t.rows[i][c];
+  if (cfCount(EX.cf, EX.cc)) idx = cfApply(idx, EX.cf, G, EX.cc);
+  if (EX.sortCol) { const c = EX.sortCol; idx.sort((a, b) => { const x = t.rows[a][c], y = t.rows[b][c]; if (isMissing(x)) return isMissing(y) ? 0 : 1; if (isMissing(y)) return -1; return exCmp(x, y) * EX.sortDir; }); }
+  const hid = new Set(EX.hide[EX.table] || []); const cols = t.cols.filter(c => !hid.has(c));
   const pages = Math.max(1, Math.ceil(idx.length / EX.per)); EX.page = Math.min(EX.page, pages - 1);
   const slice = idx.slice(EX.page * EX.per, (EX.page + 1) * EX.per);
-  host.innerHTML = `<table class="grid"><thead><tr><th class="rn">#</th>${t.cols.map(c => `<th data-c="${esc(c)}" class="${c === EX.sel ? "on" : ""}" title="${esc(label(EX.table, c))}" tabindex="0" aria-sort="${EX.sortCol === c ? (EX.sortDir > 0 ? "ascending" : "descending") : "none"}">${badge(nature(EX.table, c))} ${esc(c)}${EX.sortCol === c ? (EX.sortDir > 0 ? " ▲" : " ▼") : ""}</th>`).join("")}</tr></thead>
-    <tbody>${slice.map(i => `<tr class="${i === EX.row ? "rsel" : ""}"><td class="rn"><button type="button" class="rnb" data-row="${i}" aria-pressed="${i === EX.row}" title="${T("Sélectionner la ligne", "Select the row")}">${i + 1}</button></td>${t.cols.map(c => { const v = t.rows[i][c]; const bad = validateValue(EX.table, c, v); return `<td data-i="${i}" data-c="${esc(c)}" tabindex="-1" class="${isMissing(v) ? "na" : ""} ${bad ? "bad" : ""}" ${bad ? `title="${esc(bad)}"` : ""}>${isMissing(v) ? "·" : esc(v)}</td>`; }).join("")}</tr>`).join("")}</tbody></table>
-    <div class="pager"><button class="btn sm" id="pg-p" ${EX.page ? "" : "disabled"}>‹</button> ${T("Page", "Page")} ${EX.page + 1} / ${pages} · ${EX.filters.length ? T(`${idx.length} ligne(s) affichée(s) sur ${t.rows.length}`, `${idx.length} row(s) shown of ${t.rows.length}`) : T(`${idx.length} lignes`, `${idx.length} rows`)} <button class="btn sm" id="pg-n" ${EX.page < pages - 1 ? "" : "disabled"}>›</button></div>`;
+  host.innerHTML = `${exFilterBar(t, idx.length)}<table class="grid"><thead><tr><th class="rn">#</th>${cols.map(c => `<th data-c="${esc(c)}" class="${c === EX.sel ? "on" : ""}" title="${esc(label(EX.table, c))}" tabindex="0" aria-sort="${EX.sortCol === c ? (EX.sortDir > 0 ? "ascending" : "descending") : "none"}">${badge(natureFine(EX.table, c))} ${esc(c)}${EX.sortCol === c ? (EX.sortDir > 0 ? " ▲" : " ▼") : ""}${cfBtn(c, EX.cf, c, EX.cc)}</th>`).join("")}</tr></thead>
+    <tbody>${slice.map(i => `<tr class="${i === EX.row ? "rsel" : ""}"><td class="rn"><button type="button" class="rnb" data-row="${i}" aria-pressed="${i === EX.row}" title="${T("Sélectionner la ligne", "Select the row")}">${i + 1}</button></td>${cols.map(c => { const v = t.rows[i][c]; const bad = validateValue(EX.table, c, v); return `<td data-i="${i}" data-c="${esc(c)}" tabindex="-1" class="${isMissing(v) ? "na" : ""} ${bad ? "bad" : ""}" ${bad ? `title="${esc(bad)}"` : ""}>${isMissing(v) ? "·" : esc(v)}</td>`; }).join("")}</tr>`).join("")}</tbody></table>
+    <div class="pager"><button class="btn sm" id="pg-p" ${EX.page ? "" : "disabled"}>‹</button> ${T("Page", "Page")} ${EX.page + 1} / ${pages} · ${EX.filters.length || cfCount(EX.cf, EX.cc) ? T(`${idx.length} ligne(s) affichée(s) sur ${t.rows.length}`, `${idx.length} row(s) shown of ${t.rows.length}`) : T(`${idx.length} lignes`, `${idx.length} rows`)} <button class="btn sm" id="pg-n" ${EX.page < pages - 1 ? "" : "disabled"}>›</button></div>`;
+  $$(".cf-b", host).forEach(b => b.onclick = async e => { e.stopPropagation(); const c = b.dataset.cf;
+    /* cascade : les valeurs proposées sont celles des lignes retenues par les AUTRES filtres (conditions, autres colonnes) */
+    const ocf = cfOmit(EX.cf, c), occ = cfOmit(EX.cc, c); const base = cfApply(idx0, ocf, G, occ); const nat = nature(EX.table, c);
+    const vals = cfValues(base, G, c, k => { const l = k === CF_EMPTY ? k : lvLabel(EX.table, c, k); return l && l !== k ? `${k} — ${l}` : k; });
+    const kind = nat === "continue" || (nat !== "binaire" && nat !== "nominale" && nat !== "ordinale" && vals.filter(v => v[0] !== CF_EMPTY).every(v => isFinite(num(v[0]))) && vals.length > 12) ? "num" : "cat";
+    const r = await cfMenu(b, c, vals, EX.cf[c], { kind, kindLabel: MESURES[nat] || "", cond: EX.cc[c], preview: (keys, cond) => cfApply(base, keys ? { [c]: keys } : {}, G, cond ? { [c]: cond } : {}).length });
+    if (!r) return; if (r.sort) { EX.sortCol = c; EX.sortDir = r.sort; } else { if (r.keys) EX.cf[c] = r.keys; else delete EX.cf[c]; if (r.cond) EX.cc[c] = r.cond; else delete EX.cc[c]; EX.page = 0; }
+    renderExplorer(); const nb = $(`#ex-grid .cf-b[data-cf="${CSS.escape(c)}"]`); if (nb) nb.focus(); });
+  exFilterBarBind(host, t);
+  colResizable($("table.grid", host), "ex:" + EX.table, th => th.dataset.c || "#");
   $$("th[data-c]", host).forEach(th => { th.onclick = () => { const c = th.dataset.c; if (EX.sortCol === c) EX.sortDir *= -1; else { EX.sortCol = c; EX.sortDir = 1; } EX.sel = c; renderExplorer(); const h = $(`#ex-grid th[data-c="${CSS.escape(c)}"]`); if (h) h.focus(); };
     th.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); th.onclick(); } }; });
   $$(".rnb", host).forEach(b => b.onclick = () => { const i = +b.dataset.row; EX.row = EX.row === i ? null : i; renderExplorer(); });
@@ -111,6 +139,25 @@ function renderGrid() {
     const tr = td.parentElement; const ci = [...tr.children].indexOf(td); let nx = null;
     if (e.key === "ArrowRight") nx = td.nextElementSibling; else if (e.key === "ArrowLeft") nx = ci > 1 ? td.previousElementSibling : null; else if (e.key === "ArrowDown") nx = tr.nextElementSibling && tr.nextElementSibling.children[ci]; else if (e.key === "ArrowUp") nx = tr.previousElementSibling && tr.previousElementSibling.children[ci];
     if (nx) { e.preventDefault(); td.tabIndex = -1; nx.tabIndex = 0; nx.focus(); } };
+}
+/** Bandeau des filtres actifs au-dessus de la grille : une étiquette par filtre (× pour le retirer), effectif retenu, sous-populations. */
+function exFilterBar(t, n) {
+  const chips = [];
+  EX.filters.forEach((f, k) => chips.push(`<span class="fchip">${esc(filterText({ vars: [], level: EX.table }, [f]))}<button type="button" class="fx" data-fx="f${k}" aria-label="${T("Retirer ce filtre", "Remove this filter")}">×</button></span>`));
+  Object.entries(EX.cf).forEach(([c, ks]) => { if (!Array.isArray(ks)) return; const L = ks.map(k => k === CF_EMPTY ? T("(vides)", "(blanks)") : k); chips.push(`<span class="fchip">${esc(c)} : ${esc(L.slice(0, 4).join(", "))}${L.length > 4 ? ` ${T(`et ${L.length - 4} autre(s)`, `and ${L.length - 4} more`)}` : ""}<button type="button" class="fx" data-fx="c${esc(c)}" aria-label="${T(`Retirer le filtre de ${c}`, `Remove the filter on ${c}`)}">×</button></span>`); });
+  Object.entries(EX.cc).forEach(([c, k]) => { if (k) chips.push(`<span class="fchip">${esc(c)} ${esc(cfCondText(k))}<button type="button" class="fx" data-fx="n${esc(c)}" aria-label="${T(`Retirer la condition sur ${c}`, `Remove the condition on ${c}`)}">×</button></span>`); });
+  const lev = levelsList().includes(EX.table); const L = P.subpops || [];
+  if (!chips.length) return `<div class="fbar muted small">${T("Aucun filtre : toutes les lignes sont affichées. Utilisez ▾ dans un en-tête pour garder certaines catégories ou une plage de valeurs ; les menus des autres colonnes s'adaptent aux lignes retenues.", "No filter: all rows shown. Use ▾ in a header to keep some categories or a range of values.")}${lev && L.length ? ` <select id="ex-spl" aria-label="${T("Afficher une sous-population enregistrée", "Show a saved subset")}"><option value="">${T("afficher une sous-population enregistrée…", "show a saved subset…")}</option>${L.map((x, i) => `<option value="${i}">${esc(x.name)}${x.main ? " ★" : ""}</option>`).join("")}</select>` : ""}</div>`;
+  return `<div class="fbar on" role="status"><b>${T(`${n} ligne(s) retenue(s) sur ${t.rows.length}`, `${n} row(s) kept of ${t.rows.length}`)}</b> · ${chips.join(" ")}
+    <button type="button" class="btn xs" id="ex-fall">${T("Tout effacer", "Clear all")}</button>${lev ? ` <button type="button" class="btn xs pri" id="ex-fsp" title="${T("Enregistre ces filtres comme sous-population nommée, utilisable dans Tableaux et Figures", "Save these filters as a named subset for Tables and Figures")}">${T("Créer une sous-population à partir de ces filtres", "Create a subset from these filters")}</button>` : ""}</div>`;
+}
+function exFilterBarBind(host, t) {
+  $$("[data-fx]", host).forEach(b => b.onclick = () => { const k = b.dataset.fx, c = k.slice(1); if (k[0] === "f") EX.filters.splice(+c, 1); else if (k[0] === "c") delete EX.cf[c]; else delete EX.cc[c]; EX.page = 0; renderExplorer(); });
+  const all = $("#ex-fall", host); if (all) all.onclick = () => { EX.filters = []; EX.cf = {}; EX.cc = {}; EX.page = 0; renderExplorer(); };
+  const spl = $("#ex-spl", host); if (spl) spl.onchange = () => { const x = (P.subpops || [])[+spl.value]; if (!x) return; EX.filters = JSON.parse(JSON.stringify(x.filters)).filter(f => t.cols.includes(f.v)); EX.cf = {}; EX.cc = {}; EX.page = 0; renderExplorer();
+    if (EX.filters.length < x.filters.length) toast(T("Certaines conditions portent sur des variables d'une autre table : elles ne sont pas appliquées ici.", "Some conditions use variables of another table."), "warn"); };
+  const sp = $("#ex-fsp", host); if (sp) sp.onclick = async () => { const cf = exColFilters(); if (cf.lost) toast(T("Les « (vides) » cochés avec d'autres valeurs ne peuvent pas être repris dans une sous-population : seules les valeurs renseignées sont gardées.", "Blanks mixed with other values cannot be kept in a subset."), "warn");
+    const F = [...EX.filters, ...cf.filters]; if (await subpopSave({ rows: t.rows, vars: t.cols.map(c => ({ id: c, table: EX.table, col: c })), level: EX.table }, F)) renderExplorer(); };
 }
 function editCell(td, table, i, col) {
   const d = dico(table, col); const al = allowed(d); const v = P.tables[table].rows[i][col];
@@ -162,7 +209,7 @@ function renderProfile(table, col) {
       <div class="row2"><label>${T("Min plausible", "Plausible min")}<input data-k="Min_plausible" value="${esc(d.Min_plausible ?? "")}"></label><label>${T("Max plausible", "Plausible max")}<input data-k="Max_plausible" value="${esc(d.Max_plausible ?? "")}"></label></div>
       <label>${T("Définition", "Definition")}<textarea data-k="Description" rows="3">${esc(d.Description || "")}</textarea></label>
     </div>`;
-  $$(".setup [data-k]", host).forEach(inp => inp.onchange = () => { const k = inp.dataset.k; const de = dico(table, col) || (P.dico.push(Object.fromEntries(DICO_COLS.map(x => [x, null]).concat([["Feuille", table], ["Variable", col]]))), reindexDico(), dico(table, col)); de[k] = inp.value || null; if (de.Statut === "Inférée") de.Statut = "Vérifiée"; reindexDico(); toast(T("Dictionnaire mis à jour.", "Dictionary updated."), "ok"); renderExplorer(); });
+  $$(".setup [data-k]", host).forEach(inp => inp.onchange = () => { const k = inp.dataset.k; const de = dico(table, col) || (P.dico.push(Object.fromEntries(DICO_COLS.map(x => [x, null]).concat([["Feuille", table], ["Variable", col]]))), reindexDico(), dico(table, col)); const old = de[k]; de[k] = inp.value || null; if (de.Statut === "Inférée") de.Statut = "Vérifiée"; if (k === "Nature") dicoNatureSet(de, old, T("Explorateur", "Explorer")); reindexDico(); toast(T("Dictionnaire mis à jour.", "Dictionary updated."), "ok"); renderExplorer(); });
   miniPlot($("#prof-plot"), p, t.rows.map(r => r[col]));
 }
 function miniPlot(el, p, vals) {
@@ -178,13 +225,50 @@ function miniPlot(el, p, vals) {
   } else el.innerHTML = "";
 }
 
-/* ---------- Dialogue de filtre (sous-population) ---------- */
+/* ---------- Dialogue de filtre (sous-population) ----------
+   Chaque ligne est une condition lisible comme une phrase (variable, opérateur en toutes lettres, valeur) ; les conditions se cumulent (ET).
+   Le champ de valeur s'adapte à la variable (liste des modalités, nombre, rien pour « renseigné »/« manquant »), l'effectif retenu
+   s'affiche en direct, avec le nombre de lignes écartées par chaque condition. Format enregistré inchangé : { v, op, val, lab }. */
+const OP_WORDS = () => ({ "=": T("est égal à", "equals"), "≠": T("est différent de", "is not"), "<": T("est inférieur à", "is less than"), "≤": T("est inférieur ou égal à", "is at most"), ">": T("est supérieur à", "is greater than"), "≥": T("est supérieur ou égal à", "is at least"), "renseigné": T("est renseigné", "is filled in"), "manquant": T("est manquant", "is missing"), "parmi": T("fait partie de", "is one of") });
 async function filterDialog(data, current) {
-  const line = (f = { v: data.vars[0]?.id, op: "=", val: "" }) => `<div class="fl"><select class="fv">${data.vars.map(v => `<option value="${esc(v.id)}" ${v.id === f.v ? "selected" : ""}>${esc(v.id)}</option>`).join("")}</select>
-     <select class="fo" aria-label="${T("Opérateur", "Operator")}">${Object.keys(OPS).map(o => `<option value="${o}" ${o === f.op ? "selected" : ""}>${o}</option>`).join("")}</select><input class="fx" value="${esc(f.val ?? "")}" placeholder="${T("valeur (parmi : a|b|c)", "value (in: a|b|c)")}"><input class="flab" value="${esc(f.lab || "")}" placeholder="${T("motif d'exclusion lisible (facultatif)", "readable exclusion reason (optional)")}" title="${T("Libellé repris dans le diagramme de flux et les Méthodes, ex. « Âge < 18 ans », « Doublon »", "Label used in the flow diagram and Methods")}" style="width:170px"><button class="btn sm fdel">✕</button></div>`;
-  return modal(T("Sous-population (toutes les conditions)", "Subset (all conditions)"), `<div id="fls">${(current.length ? current : [undefined]).map(f => line(f)).join("")}</div><button class="btn sm" id="fadd">+ ${T("condition", "condition")}</button>`,
-    [{ label: T("Aucun filtre", "No filter"), value: [] }, { label: T("Appliquer", "Apply"), primary: true, value: ov => $$(".fl", ov).map(l => { const lab = ($(".flab", l) || {}).value; return { v: $(".fv", l).value, op: $(".fo", l).value, val: $(".fx", l).value, ...(lab && lab.trim() ? { lab: lab.trim() } : {}) }; }) }],
-    { onOpen: ov => { $("#fadd", ov).onclick = () => $("#fls", ov).insertAdjacentHTML("beforeend", line()); ov.addEventListener("click", e => { if (e.target.classList.contains("fdel")) e.target.parentElement.remove(); }); } });
+  const V = data.vars || []; const byId = new Map(V.map(v => [v.id, v]));
+  const info = id => { const v = byId.get(id) || { id }; const nat = v.table ? nature(v.table, v.col) : "nominale"; const d = v.table ? dico(v.table, v.col) : null; const al = d ? allowed(d) : null;
+    const vals = data.rows.map(r => r[id]).filter(x => !isMissing(x)); const numeric = nat === "continue" || (vals.length > 0 && vals.every(x => isFinite(num(x))) && new Set(vals.map(String)).size > 12);
+    const levels = al && al.length ? al : [...new Set(vals.map(x => String(x).trim()))].sort((a, b) => a.localeCompare(b, "fr", { numeric: true }));
+    return { nat, numeric, levels: numeric || levels.length > 60 ? null : levels, lab: v.table ? label(v.table, v.col) : id }; };
+  const OW = OP_WORDS(); const opsFor = I => I.numeric ? ["=", "≠", "<", "≤", ">", "≥", "renseigné", "manquant"] : ["=", "≠", "parmi", "renseigné", "manquant", ...(I.nat === "date" || I.nat === "ordinale" ? ["<", "≤", ">", "≥"] : [])];
+  const valHTML = (I, op, val) => { if (op === "renseigné" || op === "manquant") return `<span class="muted small fx-none">${T("(pas de valeur à saisir)", "(no value needed)")}</span>`;
+    if (op === "parmi" && I.levels) { const sel = new Set(String(val ?? "").split("|").filter(Boolean)); return `<div class="fx-multi" role="group" aria-label="${T("Valeurs gardées", "Kept values")}">${I.levels.map(l => `<label class="chk"><input type="checkbox" class="fx-m" value="${esc(l)}" ${sel.has(l) ? "checked" : ""}> ${esc(l)}</label>`).join("")}</div>`; }
+    if ((op === "=" || op === "≠") && I.levels) return `<select class="fx" aria-label="${T("Valeur", "Value")}"><option value="">${T("— choisir —", "— choose —")}</option>${I.levels.map(l => `<option value="${esc(l)}" ${String(val ?? "") === l ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>`;
+    return `<input class="fx" ${I.numeric ? 'inputmode="decimal"' : ""} value="${esc(val ?? "")}" aria-label="${T("Valeur", "Value")}" placeholder="${I.numeric ? T("nombre", "number") : op === "parmi" ? T("valeurs séparées par |", "values separated by |") : T("valeur", "value")}">`; };
+  const line = (f, k) => { f = f || { v: V[0]?.id, op: "=", val: "" }; const I = info(f.v); const ops = opsFor(I); const op = ops.includes(f.op) ? f.op : ops[0];
+    return `<div class="fl" role="group" aria-label="${T(`Condition ${k + 1}`, `Condition ${k + 1}`)}"><span class="fl-and">${k ? T("ET", "AND") : T("Garder les lignes où", "Keep rows where")}</span>
+      <select class="fv" aria-label="${T("Variable", "Variable")}">${V.map(v => { const lb = v.table ? label(v.table, v.col) : ""; return `<option value="${esc(v.id)}" ${v.id === f.v ? "selected" : ""}>${esc(v.id)}${lb && lb !== v.id && lb !== v.col ? " — " + esc(lb) : ""}</option>`; }).join("")}</select>
+      <select class="fo" aria-label="${T("Opérateur", "Operator")}">${ops.map(o => `<option value="${o}" ${o === op ? "selected" : ""}>${esc(OW[o])}</option>`).join("")}</select>
+      <span class="fx-w">${valHTML(I, op, f.val)}</span>
+      <input class="flab" value="${esc(f.lab || "")}" aria-label="${T("Motif d'exclusion (facultatif)", "Exclusion reason (optional)")}" placeholder="${T("motif d'exclusion (facultatif)", "exclusion reason (optional)")}" title="${T("Texte repris dans le diagramme de flux et les Méthodes, par exemple « Mineurs exclus »", "Text used in the flow diagram and Methods")}">
+      <span class="fl-n muted small" aria-live="polite"></span><button type="button" class="btn sm fdel" aria-label="${T(`Supprimer la condition ${k + 1}`, `Remove condition ${k + 1}`)}" title="${T("Supprimer cette condition", "Remove this condition")}">✕</button></div>`; };
+  const read = ov => $$(".fl", ov).map(l => { const op = $(".fo", l).value; const ms = $$(".fx-m", l); const val = ms.length ? ms.filter(x => x.checked).map(x => x.value).join("|") : ($(".fx", l) || { value: "" }).value; const lab = ($(".flab", l) || {}).value;
+    return { v: $(".fv", l).value, op, val, ...(lab && lab.trim() ? { lab: lab.trim() } : {}) }; });
+  const usable = f => ["renseigné", "manquant"].includes(f.op) || String(f.val ?? "").trim() !== "";
+  const N = data.rows.length;
+  const body = `<p class="small">${T("Une sous-population restreint l'analyse à une partie des lignes. <b>Rien n'est supprimé</b> : les autres lignes restent dans la base. Chaque condition se lit comme une phrase ; <b>toutes</b> doivent être vraies (ET). Pour accepter plusieurs valeurs d'une même variable, choisissez « fait partie de ».", "A subset restricts the analysis to part of the rows. <b>Nothing is deleted.</b> All conditions must hold (AND). For several values of one variable, choose “is one of”.")}</p>
+    <div id="fls">${(current && current.length ? current : [undefined]).map((f, k) => line(f, k)).join("")}</div><button type="button" class="btn sm" id="fadd">+ ${T("ajouter une condition (ET)", "add a condition (AND)")}</button>
+    <p class="fl-tot" role="status" aria-live="polite"></p>`;
+  return modal(T("Sous-population : lignes gardées pour l'analyse", "Subset: rows kept for the analysis"), body,
+    [{ label: T("Annuler", "Cancel"), value: null }, { label: T("Toutes les lignes (aucun filtre)", "All rows (no filter)"), value: [] }, { label: T("Appliquer", "Apply"), primary: true, value: ov => read(ov).filter(usable) }],
+    { wide: true, onOpen: ov => {
+      const renum = () => $$(".fl", ov).forEach((l, k) => { $(".fl-and", l).textContent = k ? T("ET", "AND") : T("Garder les lignes où", "Keep rows where"); l.setAttribute("aria-label", T(`Condition ${k + 1}`, `Condition ${k + 1}`)); });
+      const count = () => { const F = read(ov); const ok = F.filter(usable); let n = NaN; try { n = applyFilters(data.rows, ok).length; } catch (e) { n = NaN; }
+        $$(".fl", ov).forEach((l, k) => { const f = F[k]; const el = $(".fl-n", l); if (!usable(f)) { el.textContent = T("valeur à compléter", "value missing"); el.classList.add("warn"); return; } el.classList.remove("warn"); let m = NaN; try { m = N - applyFilters(data.rows, [f]).length; } catch (e) { m = NaN; } el.textContent = isFinite(m) ? T(`écarte ${m}`, `drops ${m}`) : ""; });
+        $(".fl-tot", ov).innerHTML = isFinite(n) ? T(`<b>${n}</b> ligne(s) gardée(s) sur ${N}${ok.length ? ` · ${N - n} écartée(s)` : ""}`, `<b>${n}</b> row(s) kept of ${N}`) : ""; };
+      const refreshLine = (l, keepVal) => { const k = $$(".fl", ov).indexOf(l); const f = read(ov)[k]; const tmp = document.createElement("div"); tmp.innerHTML = line({ ...f, val: keepVal ? f.val : "" }, k); l.replaceWith(tmp.firstElementChild); };
+      ov.addEventListener("change", e => { const l = e.target.closest && e.target.closest(".fl"); if (!l) return;
+        if (e.target.classList.contains("fv")) refreshLine(l, false); else if (e.target.classList.contains("fo")) refreshLine(l, true); count(); });
+      ov.addEventListener("input", e => { if (e.target.closest && e.target.closest(".fl")) count(); });
+      $("#fadd", ov).onclick = () => { const k = $$(".fl", ov).length; $("#fls", ov).insertAdjacentHTML("beforeend", line(undefined, k)); count(); const nl = $$(".fl", ov)[k]; if (nl) $(".fv", nl).focus(); };
+      ov.addEventListener("click", e => { if (e.target.classList.contains("fdel")) { e.target.closest(".fl").remove(); if (!$$(".fl", ov).length) $("#fls", ov).insertAdjacentHTML("beforeend", line(undefined, 0)); renum(); count(); } });
+      count(); } });
 }
 
 /* ---------- Recodage (classes, regroupement de modalités, indicatrice) ---------- */

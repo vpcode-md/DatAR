@@ -9,7 +9,7 @@ RESET_HOOKS.push(() => { AN.spec = null; AN.res = null; });
 /** Échappe une cellule en ne laissant passer que les balises <sub> produites par les analyses. */
 const escSub = x => esc(x).replace(/&lt;(\/?)sub&gt;/g, "<$1sub>");
 function defaultSpec(type) { const lvl = type === "mixed" ? (levelsList().find(l => l !== P.cible) || P.cible) : P.cible;
-  return { id: uid("t"), kind: "table", type, level: lvl, vars: [], group: "", filters: [], opts: { dec: type === "mixed" ? 2 : SET.dec, showP: true, overall: true, missing: true, cont: "auto", ...(type === "winratio" ? { excl: true } : {}), ...(type === "desc" ? { ordTest: "mwu" } : {}) }, title: ANALYSES[type] }; }
+  return { id: uid("t"), kind: "table", type, level: lvl, vars: [], group: "", filters: [], opts: { dec: type === "mixed" ? 2 : SET.dec, showP: true, overall: true, missing: true, cont: "auto", ...(type === "winratio" ? { excl: true } : {}), ...(type === "desc" ? { ordTest: "mwu" } : {}), ...(type === "predict" ? { v2: true } : {}) }, title: ANALYSES[type] }; }
 
 /* ---------- Propositions (s'adaptent aux colonnes présentes) ---------- */
 function completeness(t, c) { const r = P.tables[t].rows; return r.length ? r.filter(x => !isMissing(x[c])).length / r.length : 0; }
@@ -121,13 +121,65 @@ async function docxBlob(children, landscape) {
 }
 
 /* ---------- Écran des analyses ---------- */
+/* ---------- Choix de l'analyse : panneau classé par objectif, recherche, suggestions (05/12/2026) ---------- */
+/** [objectif, [type, « quand l'utiliser », variables attendues]] ; chaque type d'ANALYSES apparaît une fois. */
+const ANA_GROUPS = i18nLazy(() => [
+  [T("Décrire", "Describe"), [["desc", T("Caractéristiques de la population, globalement et par groupe", "Population characteristics, overall and by group"), T("toutes variables ; groupe facultatif", "any variables; optional group")],
+    ["freq", T("Effectifs et pourcentages, avec catégories emboîtées", "Counts and percentages, nested"), T("catégorielles ou binaires", "categorical or binary")],
+    ["props", T("Proportions et leur intervalle de confiance", "Proportions with confidence interval"), T("binaires ou catégorielles", "binary or categorical")],
+    ["sir", T("Profil S/I/R par germe et antibiotique", "S/I/R profile by organism and antibiotic"), T("colonnes S/I/R", "S/I/R columns")]]],
+  [T("Comparer des groupes", "Compare groups"), [["compare", T("Moyennes ou médianes entre 2 groupes ou plus", "Means or medians between 2+ groups"), T("continues + groupe", "continuous + group")],
+    ["contingency", T("Croiser deux variables qualitatives (χ², Fisher)", "Cross two categorical variables"), T("2 catégorielles ou binaires", "2 categorical or binary")],
+    ["daily", T("Une mesure répétée jour par jour, comparée entre groupes", "A daily repeated measure compared between groups"), T("colonnes X_J1 … X_J7 + groupe", "X_J1 … X_J7 columns + group")],
+    ["subgroup", T("Effet du traitement selon des sous-groupes (interaction)", "Treatment effect across subgroups"), T("critère + groupe + sous-groupes", "outcome + group + subgroups")],
+    ["winratio", T("Critère hiérarchique (décès, puis hospitalisation…)", "Hierarchical endpoint"), T("composantes ordonnées + groupe", "ordered components + group")]]],
+  [T("Relier des variables", "Relate variables"), [["corr", T("Force du lien entre variables continues", "Strength of association between continuous variables"), T("2 continues ou plus", "2+ continuous")],
+    ["reg", T("Expliquer une variable continue ou un comptage", "Explain a continuous outcome or a count"), T("critère continu ou comptage + facteurs", "continuous or count outcome + factors")],
+    ["logit", T("Expliquer un critère binaire (odds ratios)", "Explain a binary outcome (odds ratios)"), T("critère binaire + facteurs", "binary outcome + factors")],
+    ["concord", T("Accord entre deux mesures ou deux observateurs", "Agreement between two measures or raters"), T("2 variables de même nature", "2 variables of the same type")]]],
+  [T("Délai jusqu'à un évènement", "Time to event"), [["surv", T("Survie : courbes, log-rank, modèle de Cox", "Survival: curves, log-rank, Cox"), T("délai + évènement (binaire)", "time + event (binary)")],
+    ["crisk", T("Plusieurs évènements possibles en concurrence", "Several competing events"), T("délai + type d'évènement", "time + event type")]]],
+  [T("Mesures répétées", "Repeated measures"), [["long", T("Évolution d'une mesure dans le temps", "Change of a measure over time"), T("mesures répétées (format large ou long)", "repeated measures")],
+    ["mixed", T("Modèle mixte, GEE, pente aléatoire", "Mixed model, GEE, random slope"), T("format long + identifiant", "long format + identifier")]]],
+  [T("Diagnostic et prédiction", "Diagnosis and prediction"), [["roc", T("Performance d'un score ou d'un marqueur (AUC, seuil)", "Accuracy of a score or marker"), T("marqueur continu + statut binaire", "continuous marker + binary status")],
+    ["predict", T("Construire et valider un modèle de prédiction", "Build and validate a prediction model"), T("critère + candidats", "outcome + candidates")],
+    ["select", T("Choisir les variables d'un modèle", "Choose the variables of a model"), T("critère + candidats", "outcome + candidates")],
+    ["cluster", T("Trouver des groupes de patients semblables", "Find groups of similar patients"), T("continues (et catégorielles)", "continuous (and categorical)")]]],
+  [T("Biais et données manquantes", "Bias and missing data"), [["ps", T("Équilibrer les groupes d'une étude observationnelle", "Balance groups of an observational study"), T("traitement binaire + facteurs de confusion", "binary treatment + confounders")],
+    ["missing", T("Où sont les données manquantes", "Where data are missing"), T("toutes variables", "any variables")],
+    ["impute", T("Mécanisme des manquants et imputation multiple", "Missingness mechanism and multiple imputation"), T("variables à imputer", "variables to impute")]]],
+  [T("Planifier et saisir", "Plan and enter"), [["power", T("Nombre de sujets nécessaires, puissance", "Sample size, power"), T("hypothèses chiffrées", "numerical assumptions")],
+    ["manual", T("Mettre en forme un tableau collé", "Format a pasted table"), T("tableau copié", "copied table")]]]
+]);
+/** Ouvre le panneau de choix de l'analyse ; renvoie le type choisi ou null. */
+async function anaPicker(cur, props) {
+  const sug = [...new Set((props || []).map(p => p.type))].filter(k => ANALYSES[k]).slice(0, 6);
+  const card = ([k, why, need]) => `<button type="button" class="ana-c${k === cur ? " on" : ""}" data-ak="${k}" aria-pressed="${k === cur}"><b>${esc(ANALYSES[k])}</b><span>${esc(why)}</span><span class="muted small">${T("Variables", "Variables")} : ${esc(need)}</span>${sug.includes(k) ? `<span class="ana-s">${T("suggéré pour vos données", "suggested for your data")}</span>` : ""}</button>`;
+  const all = ANA_GROUPS.flatMap(g => g[1]);
+  const body = `<input type="search" id="ana-q" placeholder="${T("Rechercher : survie, odds ratio, Kaplan, appariement…", "Search: survival, odds ratio, matching…")}" aria-label="${T("Rechercher une analyse", "Search an analysis")}">
+    ${sug.length ? `<h4 class="ana-h">${T("Suggérées d'après vos variables", "Suggested from your variables")}</h4><div class="ana-g">${sug.map(k => card(all.find(x => x[0] === k) || [k, "", ""])).join("")}</div>` : ""}
+    ${ANA_GROUPS.map(([g, L]) => `<section class="ana-sec"><h4 class="ana-h">${esc(g)}</h4><div class="ana-g">${L.map(card).join("")}</div></section>`).join("")}<p class="muted small" id="ana-n" aria-live="polite"></p>`;
+  return modal(T("Choisir une analyse", "Choose an analysis"), body, [{ label: T("Annuler", "Cancel"), value: null }, { label: "ok", value: ov => ov.dataset.pick || null }], { wide: true, noConfirm: true, onOpen: ov => {
+    const okb = $$(".dlg-f .btn", ov)[1]; okb.hidden = true;
+    ov.addEventListener("click", e => { const c = e.target.closest("[data-ak]"); if (!c) return; ov.dataset.pick = c.dataset.ak; okb.click(); });
+    const q = $("#ana-q", ov); q.oninput = () => { const v = norm(q.value); let n = 0; $$(".ana-c", ov).forEach(c => { const ok = !v || norm(c.textContent + " " + (ANA_KW[c.dataset.ak] || "")).includes(v); c.hidden = !ok; if (ok) n++; });
+      $$(".ana-sec, .ana-g", ov).forEach(x => { if (x.classList.contains("ana-sec")) x.hidden = !$$(".ana-c", x).some(c => !c.hidden); }); $("#ana-n", ov).textContent = v ? T(`${n} analyse(s)`, `${n} analysis(es)`) : ""; };
+    setTimeout(() => q.focus(), 0); } });
+}
+/** Mots-clés de recherche (tests et méthodes produits par chaque analyse). */
+const ANA_KW = { desc: "tableau 1 moyenne médiane écart-type table one", compare: "student welch mann-whitney wilcoxon anova kruskal t test", contingency: "chi2 khi-deux fisher mcnemar tendance", props: "wilson clopper intervalle pourcentage",
+  freq: "effectifs pourcentages", corr: "pearson spearman kendall", logit: "odds ratio OR logistique multivariée", concord: "kappa bland-altman ICC accord", long: "friedman repeated anova mesures répétées", daily: "holm jour", surv: "kaplan-meier log-rank cox hazard ratio HR",
+  crisk: "fine-gray gray aalen-johansen incidence cumulée", roc: "auc youden sensibilité spécificité DeLong", reg: "linéaire poisson binomiale négative coefficient", ps: "appariement pondération IPTW SMD propension",
+  select: "stepwise lasso rfe aic", predict: "firth ridge forêt boosting calibration", cluster: "k-means acp pca umap", impute: "mice imputation multiple little", subgroup: "interaction forest plot", winratio: "win ratio door finkelstein",
+  mixed: "gee lmm glmm mixte aléatoire", power: "taille échantillon puissance sujets", manual: "coller", missing: "manquants", sir: "antibiogramme résistance" };
 function renderTables() {
   const host = $("#v-tables"); if (!P.loaded) { host.innerHTML = emptyState(); return; }
   const props = proposals();
   if (!AN.spec || (AN.spec.type !== "manual" && !P.tables[AN.spec.level])) AN.spec = props[0] ? JSON.parse(JSON.stringify(props[0])) : defaultSpec("desc");
   host.innerHTML = `<div class="an">
    <aside class="an-opt"><h3>${T("Analyse", "Analysis")}</h3>
-     <select id="an-type">${Object.entries(ANALYSES).map(([k, v]) => `<option value="${k}" ${AN.spec.type === k ? "selected" : ""}>${esc(v)}</option>`).join("")}</select>
+     <button type="button" class="btn ana-pick" id="an-pick" aria-haspopup="dialog" title="${T("Toutes les analyses, classées par objectif, avec recherche", "All analyses by objective, with search")}"><span class="muted small">${T("Analyse choisie", "Chosen analysis")}</span><b>${esc(ANALYSES[AN.spec.type] || "")}</b><span class="small">${T("Changer d'analyse…", "Change analysis…")}</span></button>
+     <label class="small">${T("Accès direct", "Direct access")} <select id="an-type">${ANA_GROUPS.map(([g, L]) => `<optgroup label="${esc(g)}">${L.map(([k]) => `<option value="${k}" ${AN.spec.type === k ? "selected" : ""}>${esc(ANALYSES[k])}</option>`).join("")}</optgroup>`).join("")}</select></label>
      <div class="an-help"><button type="button" class="btn xs pri" id="an-guide">${T("Quel test choisir ?", "Which test?")}</button>${typeInfoBtn(AN.spec.type)}</div>${advBannerHTML(AN.spec.type)}
      <div id="an-mi">${typeof miBarHTML === "function" ? miBarHTML(AN.spec.type) : ""}</div><div id="an-form"></div>
      <details class="props" ${P.items.length ? "" : "open"}><summary>${T("Tableaux proposés", "Suggested tables")} (${props.length})</summary>${props.map((p, i) => `<button class="prop" data-p="${i}"><b>${esc(p.title)}</b><span>${esc(p.why || "")}</span></button>`).join("")}</details>
@@ -137,6 +189,7 @@ function renderTables() {
      <button class="btn sm" id="an-sens" title="${T("Variantes de l'analyse (imputation, observations influentes, valeurs extrêmes, autre méthode…) et tableau comparatif", "Analysis variants and comparison table")}">${T("Sensibilité…", "Sensitivity…")}</button>
      <button class="btn sm" id="an-r">${T("Code R", "R code")}</button><button class="btn sm" id="an-py">${T("Code Python", "Python code")}</button></div>
      <div id="an-out" class="paper"></div></section></div>`;
+  $("#an-pick").onclick = async () => { const k = await anaPicker(AN.spec.type, props); if (!k || k === AN.spec.type) return; const sel = $("#an-type"); sel.value = k; sel.onchange({ target: sel }); };
   $("#an-type").onchange = e => { const k = e.target.value; const old = AN.spec; AN.spec = k === "mixed" && old.type !== "mixed" ? defaultSpec(k) : { ...defaultSpec(k), level: old.level, vars: k === "manual" ? [] : old.vars, group: old.group, filters: old.filters }; renderTables(); };
   $$(".prop", host).forEach(b => b.onclick = () => { AN.spec = presetWithFilters(AN.spec, props[+b.dataset.p]); renderTables(); });
   $("#an-guide").onclick = () => guideDialog(g => { const old = AN.spec; const d0 = defaultSpec(g.a); AN.spec = { ...d0, level: old.level, vars: g.a === "manual" ? [] : old.vars, group: old.group, filters: old.filters, opts: { ...d0.opts, ...(g.o || {}) } }; renderTables(); toast(T(`Analyse préparée : ${ANALYSES[g.a]}. Choisissez ou vérifiez les variables.`, `Analysis set: ${ANALYSES[g.a]}.`), "ok"); });
@@ -167,18 +220,24 @@ function renderTables() {
 
 /* ---------- Formulaire d'options générique (tableaux et figures) ---------- */
 function varPicker(data, selected, multi, filter, id) {
-  const vs = data.vars.filter(v => !filter || filter(vNature(data, v.id)));
+  const vs = data.vars.filter(v => !filter || filter(vNature(data, v.id), vNatureFine(data, v.id)));
   /* variables de nature « texte » contenant en fait des nombres : signalées au lieu d'être exclues en silence */
   const txtNum = filter ? data.vars.filter(v => !vs.includes(v) && vNature(data, v.id) === "texte" && (() => { const x = data.rows.slice(0, 300).map(r => r[v.id]).filter(y => !isMissing(y)); return x.length > 0 && x.every(y => isFinite(num(y))); })()) : [];
   const txtNote = txtNum.length ? `<p class="muted small vp-note">${T(`${txtNum.length} variable(s) ignorée(s) (nature texte, valeurs numériques) : ${txtNum.slice(0, 4).map(v => esc(v.id)).join(", ")}${txtNum.length > 4 ? "…" : ""} — changez leur nature au Dictionnaire (« continue ») pour les analyser.`, `${txtNum.length} variable(s) ignored (text nature with numeric values).`)}</p>` : "";
   if (!multi) return `<select id="${id}"><option value="">—</option>${vs.map(v => `<option value="${esc(v.id)}" ${selected === v.id ? "selected" : ""}>${esc(v.id)} — ${esc(vLabel(data, v.id)).slice(0, 50)}</option>`).join("")}</select>${txtNote}`;
-  return `<div class="vp" id="${id}"><input type="search" class="vp-q" placeholder="${T("filtrer", "filter")}"><div class="vp-l">${vs.map(v => `<label class="vp-i" data-s="${esc(norm(v.id + " " + vLabel(data, v.id)))}"><input type="checkbox" value="${esc(v.id)}" ${selected.includes(v.id) ? "checked" : ""}>${badge(vNature(data, v.id))} <span>${esc(v.id)}</span></label>`).join("")}</div>
+  return `<div class="vp" id="${id}"><input type="search" class="vp-q" placeholder="${T("filtrer", "filter")}"><div class="vp-l">${vs.map(v => `<label class="vp-i" data-s="${esc(norm(v.id + " " + vLabel(data, v.id)))}"><input type="checkbox" value="${esc(v.id)}" ${selected.includes(v.id) ? "checked" : ""}><button type="button" class="nb-e" data-nt="${esc(v.table)}" data-nc="${esc(v.col)}" aria-label="${esc(T(`Type de mesure de ${v.id} : ${MESURES[vNatureFine(data, v.id)] || ""}. Modifier`, `Type of ${v.id}: change`))}" title="${T("Changer le type de mesure (repris dans le Dictionnaire)", "Change the type (also in the Dictionary)")}">${badge(vNatureFine(data, v.id))}</button> <span>${esc(v.id)}</span></label>`).join("")}</div>
     <div class="vp-a"><button class="btn xs" data-a="all">${T("tout", "all")}</button><button class="btn xs" data-a="none">${T("aucun", "none")}</button><span class="muted vp-n">${selected.filter(x => vs.some(v => v.id === x)).length} ${T("sélectionnée(s)", "selected")}</span></div></div>${txtNote}`;
 }
+/** Changer le type de mesure d'une variable depuis Tableaux ou Figures : même effet que dans le Dictionnaire (journal, statut Vérifiée). */
+async function natureEdit(table, col, where) { const d = dico(table, col); if (!d) return false; const cur = d.Nature;
+  const v = await modal(T(`Type de mesure de « ${col} »`, `Type of "${col}"`), `<fieldset class="nat-r"><legend class="small">${esc(label(table, col))}</legend>${Object.entries(MESURES).map(([k, l]) => `<label class="chk"><input type="radio" name="nat-r" value="${k}" ${k === cur ? "checked" : ""}> ${badge(k)} ${esc(l)}</label>`).join("")}</fieldset><p class="muted small">${T("Le changement est repris dans le Dictionnaire et journalisé ; les tests proposés en dépendent.", "The change goes to the Dictionary and is logged.")}</p>`,
+    [{ label: T("Annuler", "Cancel"), value: null }, { label: T("Appliquer", "Apply"), primary: true, value: ov => { const r = $("input[name=nat-r]:checked", ov); return r ? r.value : null; } }]);
+  if (!v || v === cur) return false; d.Nature = v; dicoNatureSet(d, cur, where); if (typeof sessTouch === "function") sessTouch(); toast(T(`« ${col} » : ${MESURES[v]}.`, `"${col}": ${MESURES[v]}.`), "ok"); return true; }
 function bindPicker(el, onChange) {
   if (!el) return; const q = $(".vp-q", el); q.oninput = () => { const s = norm(q.value); $$(".vp-i", el).forEach(i => i.style.display = !s || i.dataset.s.includes(s) ? "" : "none"); };
   const cnt = () => { const n = $(".vp-n", el); if (n) n.textContent = `${$$("input[type=checkbox]:checked", el).length} ${T("sélectionnée(s)", "selected")}`; };
   $$("input[type=checkbox]", el).forEach(cb => cb.onchange = () => { cnt(); onChange($$("input[type=checkbox]:checked", el).map(x => x.value)); });
+  $$(".nb-e", el).forEach(b => b.onclick = async e => { e.preventDefault(); e.stopPropagation(); if (await natureEdit(b.dataset.nt, b.dataset.nc, T("Tableaux", "Tables"))) renderCurrent(); });
   $$("[data-a]", el).forEach(b => b.onclick = () => { $$(".vp-i", el).forEach(i => { if (i.style.display !== "none") $("input", i).checked = b.dataset.a === "all"; }); cnt(); onChange($$("input[type=checkbox]:checked", el).map(x => x.value)); });
 }
 const CATN = n => ["binaire", "nominale", "ordinale"].includes(n); const CONTN = n => n === "continue";
@@ -189,7 +248,7 @@ function descLevelsHTML(data, spec, o) { let lv = []; try { lv = (groupsOf(data,
 function specForm(host, spec, onChange) {
   const data = getData(spec.level || P.cible); const t = spec.type; const o = spec.opts = spec.opts || {};
   const varsCfg = { desc: [true, null, T("Variables", "Variables")], compare: [true, CONTN, T("Variables continues", "Continuous variables")], contingency: [false, CATN, T("Variable en ligne", "Row variable")], props: [true, CATN, T("Variables qualitatives", "Categorical variables")],
-    freq: [false, CATN, T("Variable", "Variable")], sir: [true, CATN, T("Colonnes S/I/R", "S/I/R columns")], missing: [true, null, T("Variables (vide = toutes)", "Variables (empty = all)")], corr: [true, CONTN, T("Variables continues", "Continuous variables")],
+    freq: [false, (n, f) => CATN(n) || f === "multiple", T("Variable (catégorielle ou réponses multiples)", "Variable (categorical or multiple responses)")], sir: [true, CATN, T("Colonnes S/I/R", "S/I/R columns")], missing: [true, null, T("Variables (vide = toutes)", "Variables (empty = all)")], corr: [true, CONTN, T("Variables continues", "Continuous variables")],
     logit: [true, n => n !== "id" && n !== "texte" && n !== "date", T("Facteurs", "Predictors")], concord: [false, null, T("Variable A", "Variable A")],
     surv: [true, n => n !== "id" && n !== "texte" && n !== "date", T("Facteurs du modèle de Cox (facultatif)", "Cox model covariates (optional)")],
     crisk: [true, n => n !== "id" && n !== "texte" && n !== "date", T("Facteurs des modèles de Fine-Gray et de Cox (facultatif)", "Model covariates (optional)")],
@@ -231,6 +290,7 @@ function specForm(host, spec, onChange) {
   $$("[data-dlv]", host).forEach(c => c.onchange = () => { const all = $$("[data-dlv]", host); const on = all.filter(x => x.checked).map(x => x.value); o.levels = on.length === all.length ? [] : on; onChange(); });
   $("#sf-filt").onclick = async () => { const f = await filterDialog(data, spec.filters); if (f) { spec.filters = f; specForm(host, spec, onChange); onChange(); } };
   subpopBind(host, data, spec, "sf", () => { specForm(host, spec, onChange); onChange(); });
+  $$("[data-hyp-reset]", host).forEach(b => b.onclick = () => { ["ntrees", "mtry", "minLeaf", "maxDepth", "eta", "depth", "mcw", "lambda", "gamma", "subsample", "colsample", "seed", "es"].forEach(k => delete o[k]); specForm(host, spec, onChange); onChange(); });
   $$(".opts [data-o]", host).forEach(inp => inp.onchange = () => { const k = inp.dataset.o; o[k] = inp.type === "checkbox" ? inp.checked : (inp.type === "number" ? num(inp.value) : inp.value); if ((t === "ps" && (k === "method" || k === "otreat" || k === "trmode" || k === "outcomes2")) || ((t === "reg" || t === "logit") && ["se", "wvar", "fe"].includes(k)) || k === "mi" || (t === "mixed" && k === "model") || (t === "select" && (k === "method" || k === "crit")) || (t === "predict" && k === "model") || (t === "crisk" && ["se", "event", "cens", "show"].includes(k))) specForm(host, spec, onChange); onChange(); });
 }
 /** Score de propension : champs de l'issue selon sa nature (binaire : modalité ; ordinale ou multi-modalités : traitement explicite). */
@@ -336,7 +396,7 @@ async function powerDialog() {
     onOpen: ov => { const draw = () => { $("#pwd-r", ov).innerHTML = resHTML(aPower(spec)); }; powerForm($("#pwd-f", ov), spec, draw); draw(); } });
 }
 /** Bloc « modèle et issue » des régressions. */
-function regForm(data, spec, o) { const fam = o.family || "linear";
+function regForm(data, spec, o) { const fam = regFam(data, spec, o);
   return `<label>${T("Modèle", "Model")}<select id="sf-fam">${Object.entries(REGFAM).map(([k, v]) => `<option value="${k}" ${fam === k ? "selected" : ""}>${esc(v)}</option>`).join("")}</select></label>
     <label>${fam === "linear" ? T("Variable à expliquer (numérique)", "Outcome (numeric)") : fam === "ordinal" ? T("Variable à expliquer (ordinale : catégories ordonnées)", "Outcome (ordinal)") : T("Variable à expliquer (nombre d'évènements)", "Outcome (count)")}</label>${varPicker(data, spec.outcome || "", false, fam === "ordinal" ? (n => CATN(n) || CONTN(n)) : CONTN, "sf-out")}
     ${fam !== "linear" && fam !== "ordinal" ? `<label>${T("Durée d'exposition (facultatif, décalage log)", "Exposure time (optional, log offset)")}</label>${varPicker(data, o.offset || "", false, CONTN, "sf-off")}` : ""}`; }

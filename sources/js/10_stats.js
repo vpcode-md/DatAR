@@ -8,9 +8,14 @@ const S = (() => {
   const J = (typeof jStat !== "undefined") ? jStat : require("jstat");
   const isNum = v => typeof v === "number" && isFinite(v);
   const nums = a => a.filter(isNum);
-  const sum = a => a.reduce((s, v) => s + v, 0);
-  const mean = a => a.length ? sum(a) / a.length : NaN;
-  const variance = a => { const n = a.length; if (n < 2) return NaN; const m = mean(a); return sum(a.map(v => (v - m) ** 2)) / (n - 1); };
+  /* Sommation compensée (Neumaier) : l'erreur d'arrondi ne croît plus avec le nombre de termes (validation NIST StRD, 05/12/2026). */
+  const sum = a => { let s = 0, c = 0; for (let i = 0; i < a.length; i++) { const v = a[i], t = s + v; c += Math.abs(s) >= Math.abs(v) ? (s - t) + v : (v - t) + s; s = t; } return s + c; };
+  /* Moyenne en deux passes corrigée : m = Σx/n, puis m + Σ(x − m)/n (exacte au dernier chiffre sur les jeux NumAcc du NIST). */
+  const mean = a => { const n = a.length; if (!n) return NaN; const m = sum(a) / n; if (!isFinite(m)) return m; let d = 0; for (let i = 0; i < n; i++) d += a[i] - m; return m + d / n; };
+  /* Variance en deux passes corrigée (Chan, Golub et LeVeque 1983) : (Σd² − (Σd)²/n) / (n − 1), d = x − moyenne. */
+  const variance = a => { const n = a.length; if (n < 2) return NaN; const m = mean(a); let s2 = 0, s1 = 0, c = 0; for (let i = 0; i < n; i++) { const d = a[i] - m; s1 += d; const y = d * d - c, t = s2 + y; c = (t - s2) - y; s2 = t; } return (s2 - s1 * s1 / n) / (n - 1); };
+  /** Autocorrélation d'ordre 1 dans l'ordre des données (définition du NIST et de R acf) : Σ(x_t − m)(x_t−1 − m) / Σ(x_t − m)². */
+  const acf1 = a0 => { const a = a0.filter(v => typeof v === "number" && isFinite(v)); const n = a.length; if (n < 3) return NaN; const m = mean(a); const d = a.map(v => v - m); return sum(d.slice(1).map((v, i) => v * d[i])) / sum(d.map(v => v * v)); };
   const sd = a => Math.sqrt(variance(a));
   const sorted = a => [...a].sort((x, y) => x - y);
   // quantile type 7 (numpy / R par défaut)
@@ -129,11 +134,14 @@ const S = (() => {
     return a.slice(0, m * n + 1);
   }
   function anova(groups0) {
-    const g = groups0.map(nums).filter(x => x.length); const k = g.length, N = sum(g.map(x => x.length));
+    const g0 = groups0.map(nums).filter(x => x.length); const k = g0.length, N = g0.reduce((s, x) => s + x.length, 0);
     if (k < 2 || N - k < 1) return { p: NaN, note: "groupes insuffisants" };
-    const ms = g.map(mean); let tot = 0; g.forEach((x, i) => { tot += ms[i] * x.length; }); const gm = tot / N;
-    let ssb = 0, ssw = 0; g.forEach((x, i) => { ssb += x.length * (ms[i] - gm) ** 2; const mi = ms[i]; for (const v of x) ssw += (v - mi) ** 2; });
-    const F = (ssb / (k - 1)) / (ssw / (N - k)); return { F, df1: k - 1, df2: N - k, p: 1 - pf(F, k - 1, N - k), test: "anova" };
+    /* données recentrées sur la moyenne générale (deux passes corrigées) : les sommes de carrés ne portent plus les chiffres constants de tête */
+    const c0 = mean(g0.flat()); const g = g0.map(x => x.map(v => v - c0));
+    const ms = g.map(mean); const gm = sum(g.map((x, i) => ms[i] * x.length)) / N;
+    const ssb = sum(g.map((x, i) => x.length * (ms[i] - gm) ** 2)); const ssw = sum(g.map((x, i) => { const mi = ms[i]; return sum(x.map(v => (v - mi) ** 2)); }));
+    const F = (ssb / (k - 1)) / (ssw / (N - k));
+    return { F, df1: k - 1, df2: N - k, p: 1 - pf(F, k - 1, N - k), test: "anova", ssb, ssw, msb: ssb / (k - 1), msw: ssw / (N - k), r2: ssb / (ssb + ssw), sigma: Math.sqrt(ssw / (N - k)) };
   }
   function welchAnova(groups0) { // ANOVA de Welch (variances non supposées égales), comme oneway.test(var.equal = FALSE)
     const g = groups0.map(nums).filter(x => x.length >= 2); const k = g.length; if (k < 2) return { p: NaN, note: "groupes insuffisants" };
@@ -376,7 +384,7 @@ const S = (() => {
   /* ---------- Divers ---------- */
   function fdBins(a) { const x = nums(a); const n = x.length; if (n < 2) return 10; const iqr = quantile(x, .75) - quantile(x, .25); const w = 2 * iqr / Math.cbrt(n); const mmx = mnmx(x); const r = mmx[1] - mmx[0]; return w > 0 ? Math.max(5, Math.min(60, Math.ceil(r / w))) : Math.min(30, Math.max(5, Math.ceil(Math.sqrt(n)))); }
 
-  return { isNum, nums, sum, mean, sd, variance, quantile, median, describe, medianCI, shapiroWilk, tTest, mannWhitney, anova, kruskal, chi2, fisher2x2, fisherMC,
+  return { isNum, nums, sum, mean, sd, variance, acf1, quantile, median, describe, medianCI, shapiroWilk, tTest, mannWhitney, anova, kruskal, chi2, fisher2x2, fisherMC,
     contingencyTest, wilson, lin, blandAltman, kappa, oddsRatio, smd, logistic, ranks, fdBins, pnorm, qnorm, qt, pt, pf, rng, Z975, solve, minmax: mnmx,
     levene, cohenD, rankBiserial, etaSq, epsilonSq, cramerV, welchAnova, pairedT, wilcoxonSR, mcnemar, friedman, cochranQ, rmAnova, lmm, pchisq, lgamma, det, J };
 })();

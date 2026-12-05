@@ -24,7 +24,7 @@ function renderMethodes() {
   $("#ma-ex").onclick = () => { MA.text = MA_EXAMPLE; $("#ma-t").value = MA.text; maRun(); };
   $("#ma-go").onclick = () => { MA.text = $("#ma-t").value; maRun(); };
   const ask = $("#ma-ask"); if (ask) ask.onclick = async () => { const q = $("#ma-q").value.trim(); if (!q) return; const sent = (MA.text.split(/(?<=[.!?])\s+/).find(x => x.toLowerCase().includes(q.toLowerCase())) || "").slice(0, 600); $("#ma-ans").innerHTML = `<p role="status">${T("Envoi…", "Sending…")}</p>`;
-    try { const a = await LLM.chat(LLM_SYS(), T(`Explique le terme de méthodologie « ${q} »${sent ? ` tel qu'il est employé dans : « ${sent} »` : ""}. Donne : définition, utilisation, interprétation, conditions de validité et pièges, repères chiffrés usuels.`, `Explain the methodological term "${q}"${sent ? ` as used in: "${sent}"` : ""}. Give: definition, use, interpretation, validity and pitfalls, usual benchmarks.`), 900);
+    try { const a = await LLM.chat(LLM_SYS(), T(`Explique le terme de méthodologie « ${q} »${sent ? ` tel qu'il est employé dans : « ${sent} »` : ""}. Donne : définition, utilisation, interprétation, conditions de validité et pièges, repères chiffrés usuels.`, `Explain the methodological term "${q}"${sent ? ` as used in: "${sent}"` : ""}. Give: definition, use, interpretation, validity and pitfalls, usual benchmarks.`), 900, { noData: true });
       $("#ma-ans").innerHTML = `<pre class="code" style="white-space:pre-wrap" tabindex="0">${esc(a)}</pre><p class="small muted">${T("Réponse d'un LLM, à vérifier.", "LLM answer, to be checked.")}</p>`; } catch (e) { $("#ma-ans").innerHTML = `<p class="pill err" role="alert">${esc(String(e.message || e))}</p>`; } };
   if (MA.text && MA.hits) maRun(); }
 function maRun() {

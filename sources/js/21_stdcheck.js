@@ -26,11 +26,11 @@ const SC = (() => {
   const MOIS = { janv: 1, janvier: 1, jan: 1, fevr: 2, fevrier: 2, fev: 2, feb: 2, mars: 3, mar: 3, avr: 4, avril: 4, apr: 4, mai: 5, may: 5, juin: 6, jun: 6, juil: 7, juillet: 7, jul: 7, aout: 8, aug: 8, sept: 9, septembre: 9, sep: 9, oct: 10, octobre: 10, nov: 11, novembre: 11, dec: 12, decembre: 12 };
   const valid = (y, m, d) => { if (m < 1 || m > 12 || d < 1 || d > 31) return false; const z = new Date(Date.UTC(y, m - 1, d)); return z.getUTCMonth() === m - 1 && z.getUTCDate() === d; };
   const iso = (y, m, d, tm) => `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}${tm ? " " + tm : ""}`;
-  const TM = /^(?:[ T](\d{1,2})[:h](\d{2})(?::(\d{2}))?)?$/;
+  const TM = /^(?:[ T](\d{1,2})[:h](\d{2})(?::(\d{2})(?:[.,]\d{1,6})?)?(?:Z|[+-]\d{2}:?\d{2})?)?$/;   /* secondes, millièmes et fuseau acceptés : 2023-12-18 07:25:00.000 */
   /** Lit une date ; renvoie { fmt (étiquette du format), a, b, y, tm, txt? } ou null. a/b : premiers champs (pour l'ordre jour/mois). */
   function readDate(s0) { const s = normSp(s0); let m;
     const tmOf = r => { const t = r.match(TM); if (!t) return undefined; return t[1] === undefined ? "" : `${t[1].padStart(2, "0")}:${t[2]}${t[3] ? ":" + t[3] : ""}`; };
-    if ((m = s.match(/^(\d{4})([-/.])(\d{1,2})\2(\d{1,2})(.*)$/))) { const tm = tmOf(m[5]); if (tm === undefined) return null; return { fmt: `AAAA${m[2]}MM${m[2]}JJ${tm ? " hh:mm" : ""}`, y: +m[1], mo: +m[3], d: +m[4], tm, ymd: true }; }
+    if ((m = s.match(/^(\d{4})([-/.])(\d{1,2})\2(\d{1,2})(.*)$/))) { const tm = tmOf(m[5]); if (tm === undefined) return null; return { fmt: `AAAA${m[2]}MM${m[2]}JJ${tm ? (tm.length > 5 ? " hh:mm:ss" : " hh:mm") : ""}`, y: +m[1], mo: +m[3], d: +m[4], tm, ymd: true }; }
     if ((m = s.match(/^(\d{1,2})([-/.])(\d{1,2})\2(\d{4}|\d{2})(.*)$/))) { const tm = tmOf(m[5]); if (tm === undefined) return null; const y = m[4].length === 2 ? (+m[4] < 50 ? 2000 : 1900) + +m[4] : +m[4]; return { fmt: `JJ${m[2]}MM${m[2]}${m[4].length === 2 ? "AA" : "AAAA"}${tm ? " hh:mm" : ""}`, a: +m[1], b: +m[3], y, tm }; }
     if ((m = s.match(/^(\d{1,2})(?:er)?[ -]([a-zéèûô]+)\.?[ -](\d{4})(.*)$/i)) && MOIS[fold(m[2])]) { const tm = tmOf(m[4]); if (tm === undefined) return null; return { fmt: TT("en toutes lettres", "spelled out"), y: +m[3], mo: MOIS[fold(m[2])], d: +m[1], tm, ymd: true, txt: true }; }
     if ((m = s.match(/^(\d{5})(?:\.\d+)?$/)) && +m[1] > 20000 && +m[1] < 80000) { const z = new Date((+m[1] - 25569) * 86400000); return { fmt: TT("numéro de série Excel", "Excel serial"), y: z.getUTCFullYear(), mo: z.getUTCMonth() + 1, d: z.getUTCDate(), tm: "", ymd: true }; }

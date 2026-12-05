@@ -964,7 +964,7 @@ function analysisCode(spec, lang) {
       `chi, ddl, pb = brant(d["_y"].values, X.values, ${o.wvar ? 'd["_w"].values' : "None"}); print("Test de Brant : chi2 =", fmt_n(chi, 2), "; ddl =", ddl, "; p =", fmt_p(pb))`);
   } else if ((t === "logit" || t === "reg") && wModelOn(o)) {
     /* modèle pondéré, effets fixes de strate, erreurs-types robustes ou groupées (comme M.wglm) */
-    const fam = t === "logit" ? "binomial" : (o.family || "linear") === "linear" ? "gaussian" : "poisson"; const ev = t === "logit" ? (o.event || mainLevel(data, spec.group, rows)) : null; const se = o.se || "model";
+    const fam = t === "logit" ? "binomial" : regFam(data, spec, o) === "linear" ? "gaussian" : "poisson"; const ev = t === "logit" ? (o.event || mainLevel(data, spec.group, rows)) : null; const se = o.se || "model";
     const des = spec.vars.filter(v => v !== o.fe && v !== o.wvar).map(v => { const n = vNature(data, v); if (n === "continue") return { v, cont: true }; const vi = varInfo(data, v); const lv = levels(vi.table, vi.col, rows.map(r => ({ [vi.col]: r[v] }))); return { v, cont: false, lv, ref: lv.includes("Non") ? "Non" : lv[0] }; }).filter(x => x.cont || x.lv.length >= 2);
     const eff = fam === "gaussian" ? "beta" : fam === "binomial" ? "OR" : "IRR";
     if (R) L.push(`d <- df; d$.y <- ${t === "logit" ? `ifelse(is.na(chr(d[[${rs(spec.group)}]])), NA, as.integer(chr(d[[${rs(spec.group)}]]) == ${rs(ev)}))   # évènement : ${ev}` : `num(d[[${rs(spec.outcome)}]])`}`,
@@ -1126,7 +1126,7 @@ function analysisCode(spec, lang) {
         `g = sm.GEE(y, X1, groups=ids, family=fam, cov_struct=cs).fit(maxiter=500, ctol=1e-12)   # variance robuste (sandwich)`, `mx_print(g.params[1:], np.asarray(g.cov_params())[1:, 1:], labs, termes, ${ratio ? "True" : "False"}, ${dd}, ${ps(eff)})`, `print("alpha =", fmt_n(getattr(cs, "dep_params", 0) or 0, 3))`);
       else L.push(`g = glmm_agq(y, X1, ids, ${ps(fam)}, ${K})`, `mx_print(g["b"][1:], g["V"][1:, 1:], labs, termes, ${ratio ? "True" : "False"}, ${dd}, ${ps(eff)})`, `print("Écart-type de l'intercept aléatoire :", fmt_n(g["sigma"], 3), "; log-vraisemblance :", fmt_n(g["ll"], 2))`); }
   } else if (t === "reg") {
-    const fam = o.family || "linear"; const des = spec.vars.map(v => { const n = vNature(data, v); if (n === "continue") return { v, cont: true }; const vi = varInfo(data, v); const lv = levels(vi.table, vi.col, rows.map(r => ({ [vi.col]: r[v] }))); return { v, cont: false, lv, ref: lv.includes("Non") ? "Non" : lv[0] }; }).filter(x => x.cont || x.lv.length >= 2);
+    const fam = regFam(data, spec, o); const des = spec.vars.map(v => { const n = vNature(data, v); if (n === "continue") return { v, cont: true }; const vi = varInfo(data, v); const lv = levels(vi.table, vi.col, rows.map(r => ({ [vi.col]: r[v] }))); return { v, cont: false, lv, ref: lv.includes("Non") ? "Non" : lv[0] }; }).filter(x => x.cont || x.lv.length >= 2);
     const offR = fam !== "linear" && o.offset ? ` + offset(log(num(${rq(o.offset)})))` : ""; const dd = o.dec ?? 2;
     if (R) L.push(`df$.y <- num(df[[${rs(spec.outcome)}]])${fam !== "linear" ? "; df$.y[!is.na(df$.y) & (df$.y < 0 | df$.y != round(df$.y))] <- NA   # comptages entiers ≥ 0" : ""}`, ...(fam !== "linear" && o.offset ? [`df <- df[!is.na(num(df[[${rs(o.offset)}]])) & num(df[[${rs(o.offset)}]]) > 0, ]`] : []),
       ...des.map(x => x.cont ? `df[[${rs(x.v)}]] <- num(df[[${rs(x.v)}]])` : `df[[${rs(x.v)}]] <- relevel(factor(chr(df[[${rs(x.v)}]]), levels = ${vR(x.lv)}), ref = ${rs(x.ref)})   # référence : ${x.ref}`),
@@ -1576,7 +1576,8 @@ function scriptFor(items, lang) {
 async function showCode(spec, lang) {
   const code = scriptFor([spec], lang); const ext = lang === "R" ? "R" : "py";
   const r = await modal(lang === "R" ? T("Code R", "R code") : T("Code Python", "Python code"), `<p class="muted">${T("Le script lit l'export « XLSX complet » de l'application (onglet Exports). ", "The script reads the full XLSX export. ")}${T("Les scripts générés ont été exécutés lors des tests de l'application (R 4.3, Python 3.13) ; vérifiez-les dans votre environnement avant une publication.", "Generated scripts were run during testing (R 4.3, Python 3.13); check them in your environment before publication.")}</p><pre class="code">${esc(code)}</pre>`,
-    [{ label: T("Copier", "Copy"), value: "copy" }, { label: T("Télécharger", "Download"), primary: true, value: "dl" }, { label: T("Fermer", "Close"), value: null }], { wide: true });
+    [{ label: T("Exécuter et comparer", "Run and compare"), value: "run" }, { label: T("Copier", "Copy"), value: "copy" }, { label: T("Télécharger", "Download"), primary: true, value: "dl" }, { label: T("Fermer", "Close"), value: null }], { wide: true });
+  if (r === "run") return runAndCompare(spec, lang === "R" ? "R" : "py", code);
   if (r === "copy") copyText(code);
   if (r === "dl") downloadScript(slug(spec.title) + "." + ext, code);
 }

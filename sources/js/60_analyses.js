@@ -33,6 +33,8 @@ const ANALYSES = i18nLazy(() => ({
   power: T("Nombre de sujets nécessaires / puissance", "Sample size / power"),
   manual: T("Tableau manuel (collé)", "Manual table (pasted)")
 }));
+/** Famille par défaut de la régression : Poisson si l'issue est un comptage (type « comptage » du Dictionnaire), sinon linéaire. */
+const regFam = (data, spec, o) => o.family || (spec && spec.outcome && data && vNatureFine(data, spec.outcome) === "comptage" ? "poisson" : "linear");
 function prepare(spec) { const data = getData(spec.level || P.cible); let rows = applyFilters(data.rows, spec.filters); if (spec._excl) { const { v, val } = spec._excl; rows = rows.filter(r => isMissing(r[v]) || String(r[v]) !== val); } return { data, rows }; }
 function groupsOf(data, rows, g) { if (!g) return null; const nat = vNature(data, g); const v = varInfo(data, g); const lv = levels(v.table, v.col, rows.map(r => ({ [v.col]: r[g] }))).filter(x => rows.some(r => String(r[g]) === x)); return { lv, nat, of: r => isMissing(r[g]) ? null : String(r[g]) }; }
 const pOf = r => (r && isFinite(r.p)) ? r.p : NaN;
@@ -268,7 +270,10 @@ function aFreq(spec) {
   const { data, rows } = prepare(spec); const R = baseRes(spec, data, rows); const [v, parent] = [spec.vars[0], spec.group]; const top = (spec.opts || {}).top || 0; const sub = rows.filter(r => !isMissing(r[v])); const N = sub.length;
   R.cols = [parent ? `${vLabel(data, parent)} / ${vLabel(data, v)}` : vLabel(data, v), "n", T("% du total", "% of total"), ...(parent ? [T("% dans le groupe", "% within group")] : []), T("IC 95 % (% du total)", "95% CI (% of total)")];
   const line = (lab, k, n, indent, bold, within) => { const [a, b] = S.wilson(k, N); return { c: [lab, String(k), fmtPct(k, N), ...(parent ? [within === undefined ? "" : fmtPct(k, within)] : []), `${fmtN(100 * a)} ; ${fmtN(100 * b)}`], indent, bold }; };
-  const count = arr => { const m = new Map(); arr.forEach(r => m.set(String(r[v]), (m.get(String(r[v])) || 0) + 1)); return [...m.entries()].sort((a, b) => b[1] - a[1]); };
+  /* réponses multiples (type « Réponses multiples ») : chaque option cochée est comptée ; les pourcentages sont rapportés aux patients répondants (leur somme dépasse 100 %) */
+  const multi = vNatureFine(data, v) === "multiple"; const SEP = /\s*[;|+]\s*|\s*,\s*(?=\D)/;
+  const count = arr => { const m = new Map(); arr.forEach(r => { const ks = multi ? [...new Set(String(r[v]).split(SEP).map(t => t.trim()).filter(Boolean))] : [String(r[v])]; ks.forEach(k => m.set(k, (m.get(k) || 0) + 1)); }); return [...m.entries()].sort((a, b) => b[1] - a[1]); };
+  if (multi) R.notes.push(T("Réponses multiples : chaque option est comptée pour chaque patient qui l'a cochée ; les pourcentages se rapportent aux patients répondants et leur somme peut dépasser 100 %.", "Multiple responses: each option counted per patient; percentages may sum above 100%."));
   if (parent) { const pm = new Map(); sub.forEach(r => { const k = isMissing(r[parent]) ? T("(non renseigné)", "(missing)") : String(r[parent]); (pm.get(k) || pm.set(k, []).get(k)).push(r); });
     [...pm.entries()].sort((a, b) => b[1].length - a[1].length).forEach(([k, arr]) => { R.rows.push(line(k, arr.length, N, false, true)); let c = count(arr); if (top) c = c.slice(0, top); c.forEach(([lv, n]) => R.rows.push(line(lvShow(data, v, lv), n, N, true, false, arr.length))); }); }
   else { let c = count(sub); if (top) c = c.slice(0, top); c.forEach(([lv, n]) => R.rows.push(line(lvShow(data, v, lv), n, N))); }
@@ -700,7 +705,7 @@ function regFit(fam, y, X, off) { if (fam === "linear") return M.ols(y, X, X[0].
 function regRows(fam, ycol, cols, off) { const ok = ycol.map((v, i) => isFinite(v) && cols.every(c => isFinite(c.x[i])) && (!off || isFinite(off[i])) && (fam === "linear" || (v >= 0 && Number.isInteger(v)))); const idx = ycol.map((_, i) => i).filter(i => ok[i]);
   return { idx, y: idx.map(i => ycol[i]), X: idx.map(i => [1, ...cols.map(c => c.x[i])]), off: off ? idx.map(i => off[i]) : null }; }
 function aReg(spec) {
-  const { data, rows } = prepare(spec); const R = baseRes(spec, data, rows); const o = spec.opts = spec.opts || {}; const fam = o.family || "linear"; const d = o.dec ?? 2;
+  const { data, rows } = prepare(spec); const R = baseRes(spec, data, rows); const o = spec.opts = spec.opts || {}; const fam = regFam(data, spec, o); const d = o.dec ?? 2;
   if (!spec.outcome || !spec.vars.length) { R.error = T("Choisissez la variable à expliquer (numérique) et au moins un facteur.", "Choose the numeric outcome and at least one predictor."); return R; }
   if (fam === "ordinal") return aOrdinalReg(spec, R, data, rows);
   if (wModelOn(o)) { if (fam === "negbin") { R.error = T("Pondération, effets fixes et erreurs robustes : disponibles pour les régressions linéaire et de Poisson (pas binomiale négative).", "Weights/fixed effects/robust SEs: linear and Poisson only."); return R; }

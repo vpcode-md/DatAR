@@ -32,13 +32,39 @@ const LLM = { key: "", ok: false, models: [], checkedAt: "", error: "", busy: fa
       LLM.ok = true; LLM.checkedAt = nowISO(); }
     catch (e) { LLM.error = String(e && e.message || e); }
     finally { LLM.busy = false; llmBind(); } return LLM.ok; },
-  /** Une question, une réponse texte. */
-  async chat(system, user, maxTokens = 1200) { if (!LLM.ok) throw new Error(T("LLM non vérifié", "LLM not verified")); const u = LLM.base();
+  /** Une question, une réponse texte. TOUT envoi passe ici : garde-fou imposé (llmGuard) avant la moindre connexion.
+   *  o.noData = true seulement pour un envoi qui ne contient aucune donnée du projet (terme de méthodologie) ; il est tout de même nettoyé. */
+  async chat(system, user, maxTokens = 1200, o = {}) { if (!LLM.ok) throw new Error(T("LLM non vérifié", "LLM not verified")); user = llmGuard(user, o); system = llmScrub(system); const u = LLM.base();
     if (APPCFG.llm.provider === "anthropic") { const r = await fetch(u + "/v1/messages", { method: "POST", headers: LLM.headers(), body: JSON.stringify({ model: APPCFG.llm.model, max_tokens: maxTokens, system, messages: [{ role: "user", content: user }] }) });
       if (!r.ok) throw new Error("HTTP " + r.status); const j = await r.json(); return (j.content || []).filter(c => c.type === "text").map(c => c.text).join("\n").trim(); }
     const r = await fetch(u + "/chat/completions", { method: "POST", headers: LLM.headers(), body: JSON.stringify({ model: APPCFG.llm.model, max_tokens: maxTokens, messages: [{ role: "system", content: system }, { role: "user", content: user }] }) });
     if (!r.ok) throw new Error("HTTP " + r.status); const j = await r.json(); return String(((j.choices || [])[0] || {}).message?.content || "").trim(); } };
 const llmOn = () => LLM.ok;
+/* ---------- Garde-fou de confidentialité des envois au LLM (05/12/2026) ----------
+   1. Dès qu'un projet est chargé, un envoi est considéré comme contenant des données du projet, sauf déclaration contraire
+      (o.noData) : il est REFUSÉ tant que la pseudonymisation renforcée n'est pas appliquée aux données actuelles.
+   2. Tout texte envoyé, quel qu'il soit, est nettoyé : valeurs des colonnes identifiantes de toutes les tables (clé, identifiants,
+      noms, NIR, téléphones, courriels détectés), dates complètes, courriels, numéros de téléphone, NIR et longues suites de chiffres.
+   3. Chaque envoi est journalisé (taille, nombre de masquages), sans son contenu. */
+let LLM_IDS = null, LLM_IDSIG = "";
+function llmIdSet() { const sig = typeof anonSig === "function" && P.loaded ? anonSig() + "|" + P.log.length : ""; if (LLM_IDS && sig === LLM_IDSIG) return LLM_IDS;
+  const S = new Set(); if (P.loaded) for (const n of P.order) { const t = P.tables[n]; for (const c of t.cols) { let id = false; try { id = c === P.cle || nature(n, c) === "id" || !!detectIdent({ ...t, name: n }, c); } catch (e) { id = c === P.cle; }
+    if (id) for (const r of t.rows) { const v = r[c]; if (isMissing(v)) continue; const x = String(v).trim().toLowerCase(); if (x.length >= 3) S.add(x); x.split(/[\s,;]+/).forEach(w => { if (w.length >= 3 && !/^\d{1,4}$/.test(w)) S.add(w); }); } } }
+  LLM_IDS = S; LLM_IDSIG = sig; return S; }
+function llmScrub(text) { let n = 0; const ids = llmIdSet(); let s = String(text ?? "");
+  const rep = (re, tag) => { s = s.replace(re, () => { n++; return tag; }); };
+  rep(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, "[COURRIEL]");
+  rep(/\b[12][\s.]?\d{2}[\s.]?\d{2}[\s.]?(\d{2}|2[AB])[\s.]?\d{3}[\s.]?\d{3}([\s.]?\d{2})?\b/gi, "[NIR]");
+  rep(/(\+33[\s.]?|\b0)[1-9]([\s.-]?\d{2}){4}\b/g, "[TÉLÉPHONE]");
+  rep(/\b\d{1,2}[\/.-]\d{1,2}[\/.-](\d{4}|\d{2})\b|\b\d{4}-\d{2}-\d{2}(T[\d:.]+Z?)?\b/g, "[DATE]");
+  rep(/\b\d{6,}\b/g, "[NUMÉRO]");
+  if (ids.size) s = s.replace(/[\p{L}\p{N}][\p{L}\p{N}_.'’-]*/gu, w => { const k = w.toLowerCase(); if (ids.has(k) && !/^\d+([.,]\d+)?$/.test(k)) { n++; return "[ID]"; } return w; });
+  llmScrub.last = n; return s; }
+function llmGuard(user, o = {}) {
+  if (P.loaded && !o.noData && !anonReady()) throw new Error(T("envoi refusé : les données du projet ne partent vers un LLM qu'après la pseudonymisation renforcée des données actuelles (onglet Pseudonymisation, étape « Renforcer »).", "sending refused: project data go to an LLM only after reinforced pseudonymisation of the current data."));
+  const out = llmScrub(user); const k = llmScrub.last || 0;
+  if (P.loaded) P.log.push({ Date: nowISO(), Table: "—", Cle: "—", Variable: "(envoi LLM)", Ancienne_valeur: "", Nouvelle_valeur: `${out.length} caractères${k ? `, ${k} élément(s) masqué(s)` : ""}`, Source: o.noData ? "LLM (sans données du projet)" : "LLM (données pseudonymisées)", Note: `${APPCFG.llm.provider} ${APPCFG.llm.model}` });
+  return out; }
 const LLM_SYS = () => T("Tu assistes un médecin chercheur qui analyse des données de recherche clinique avec l'application DatAR. Réponds en français, de façon précise et concise. N'invente jamais de résultat chiffré : si une information manque, dis-le.",
   "You assist a physician researcher analysing clinical research data with the DatAR application. Answer in English, precisely and concisely. Never invent numerical results: say so if information is missing.");
 /** Branche ou retire les fonctions LLM dans l'interface. */
@@ -50,7 +76,7 @@ function llmBind() {
 /* ---------- Thème et en-tête ---------- */
 function applyTheme() { document.documentElement.classList.toggle("dark", APPCFG.theme === "sombre"); }
 function applyHeader() { const tg = $("#hd-tag"); if (tg) tg.textContent = T("Données, Analyse et Recherche", "Data, Analysis & Research"); const n = $("#hd-net"); if (!n) return;
-  if (n.dataset.hosted === "1") { n.textContent = T("version hébergée (OCR : utilisez la version locale)", "hosted version (OCR: use the local version)"); return; }
+  if (n.dataset.hosted === "1") { n.textContent = T("version hébergée · données traitées sur ce poste", "hosted version · data processed on this computer"); return; } /* la limite de l'OCR est expliquée dans Saisie assistée, là où on le demande */
   n.textContent = LLM.ok ? T("Fonctionne sans Internet · LLM activé : seules ses requêtes utilisent Internet", "Works without Internet · LLM on: only its requests use the Internet") : T("Fonctionne sans Internet · données traitées sur ce poste", "Works without Internet · data processed on this computer");
   document.documentElement.lang = SET.lang; }
 
@@ -162,7 +188,7 @@ function assistantCardHTML() {
 function bindAssistant(host) {
   const g = $("#as-go", host); if (g) g.onclick = () => go("pseudo");
   const b = $("#as-send", host); if (!b) return;
-  b.onclick = async () => { const q = $("#as-q").value.trim(); if (!q) return; const md = apiLevel1Text(); const out = $("#as-out"); out.innerHTML = `<p role="status">${T("Envoi…", "Sending…")}</p>`;
+  b.onclick = async () => { const q = $("#as-q").value.trim(); if (!q) return; if (!anonReady()) { toast(T("Les données ont changé depuis la pseudonymisation renforcée : appliquez-la de nouveau avant l'envoi.", "Data changed since the reinforced pseudonymisation: apply it again."), "warn"); go("pseudo"); return; } const md = apiLevel1Text(); const out = $("#as-out"); out.innerHTML = `<p role="status">${T("Envoi…", "Sending…")}</p>`;
     try { const a = await LLM.chat(LLM_SYS(), md + "\n\n" + T("Question : ", "Question: ") + q, 1500); out.innerHTML = `<pre class="code" tabindex="0" style="white-space:pre-wrap">${esc(a)}</pre><p class="small muted">${T("Réponse générée par un LLM, à vérifier ; aucun résultat ne doit être repris sans être recalculé ici.", "LLM answer, to be checked.")}</p>`;
       P.log.push({ Date: nowISO(), Table: APIM.table || P.cible, Cle: "—", Variable: "—", Ancienne_valeur: "", Nouvelle_valeur: "(fiche de structure envoyée au LLM)", Source: "Assistant LLM", Note: `${APPCFG.llm.provider} ${APPCFG.llm.model}` }); }
     catch (e) { out.innerHTML = `<p class="pill err" role="alert">${esc(String(e.message || e))}</p>`; } }; }
