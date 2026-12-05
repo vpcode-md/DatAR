@@ -55,21 +55,31 @@
         logger: (m) => { if (P.onLog) P.onLog(i, m); }
       }));
     }
-    const queue = []; const free = workers.slice();
-    const run = (fn) => new Promise((res, rej) => { queue.push({ fn, res, rej }); pump(); });
+    const queue = []; const free = workers.slice(); const busy = new Set(); const E = { workers, lang, dead: false };
+    const run = (fn) => new Promise((res, rej) => { if (E.dead) return; queue.push({ fn, res, rej }); pump(); });
+    /* Arrêt du moteur (lecture annulée). Tesseract.js 5 envoie ses commandes de façon asynchrone : une commande adressée à un
+     * worker déjà arrêté produit un rejet non géré. On n'arrête donc un worker qu'une fois sa commande en cours terminée,
+     * on ne lui en envoie plus de nouvelle, et les tâches abandonnées ne se règlent plus (aucune erreur ne remonte). */
+    const term = (w) => { if (w.__arrete) return; w.__arrete = true; try { Promise.resolve(w.terminate()).catch(() => {}); } catch (e) { /* déjà arrêté */ } };
     const pump = () => {
-      while (free.length && queue.length) {
-        const w = free.pop(), job = queue.shift();
-        job.fn(w).then(job.res, job.rej).finally(() => { free.push(w); pump(); });
+      while (!E.dead && free.length && queue.length) {
+        const w = free.pop(), job = queue.shift(); busy.add(w);
+        job.fn(w, () => E.dead).then(r => { if (!E.dead) job.res(r); }, e => { if (!E.dead) job.rej(e); })
+          .finally(() => { busy.delete(w); if (E.dead) term(w); else { free.push(w); pump(); } });
       }
     };
-    P.engine = { workers, run, lang };
+    E.run = run;
+    E.kill = () => { E.dead = true; queue.length = 0; free.splice(0).forEach(term); busy.forEach(w => setTimeout(() => term(w), 30000)); };
+    P.engine = E;
     return P.engine;
   };
 
   P.recognize = async (canvas, params) => {
-    return P.engine.run(async (w) => {
+    if (!P.engine) return new Promise(() => {}); // moteur arrêté par une annulation : le traitement abandonné reste en attente, sans erreur
+    return P.engine.run(async (w, dead) => {
       await w.setParameters(Object.assign({ preserve_interword_spaces: '1', user_defined_dpi: '300', tessedit_char_whitelist: '' }, params));
+      // Moteur arrêté pendant le réglage : la lecture n'est pas lancée
+      if (dead()) throw new Error('moteur arrêté'); // rejet absorbé par la file : rien ne remonte
       const { data } = await w.recognize(canvas, {}, { blocks: true, text: true });
       const words = [];
       for (const b of data.blocks || []) for (const p of b.paragraphs) for (const l of p.lines) for (const wd of l.words) {

@@ -85,7 +85,7 @@ async function ocrOne(it) { OQ.cur = it; it.status = "run"; it.pct = 1; it.t0 = 
     it.status = "done"; it.pct = 100; it.step = ""; it.dur = (performance.now() - it.t0) / 1000; OQ.durs.push({ e: it.eng, d: it.dur }); if (!OQ.sel) OQ.sel = it.id;
     ocrJournal(it, "lecture", it.res.kind === "medical" ? it.res.records.length : (it.res.words || []).length, 0); }
   catch (e) { const ann = String(e && e.message) === "__annule"; it.status = ann ? "cancel" : "err"; it.step = ann ? T("annulée", "cancelled") : String((e && e.message) || e); it.pct = 0;
-    if (it.eng === "medical" && window.Pipeline && Pipeline.engine) { const w = Pipeline.engine.workers; Pipeline.engine = null; w.forEach(x => { try { x.terminate(); } catch (er) { /* arrêt */ } }); }
+    if (it.eng === "medical" && window.Pipeline && Pipeline.engine) { const E = Pipeline.engine; Pipeline.engine = null; if (E.kill) E.kill(); else E.workers.forEach(x => { try { x.terminate(); } catch (er) { /* arrêt */ } }); }
     if (it.eng !== "medical" && OQ.rapid) { try { OQ.rapid.terminate(); } catch (er) { /* arrêt */ } OQ.rapid = null; } }
   finally { OQ.cancel = null; if (window.Pipeline) Pipeline.onLog = null; ocrRefresh(); } }
 /** Promesse abandonnée par une annulation (course avec « stop ») : son rejet tardif (moteur arrêté) ne doit pas remonter comme erreur non gérée. */

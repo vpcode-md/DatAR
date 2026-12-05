@@ -108,7 +108,11 @@ async def main():
         ok("Classeur : feuille Plan_analyse (étapes, version, auteur, empreinte)", wb[0] and wb[1] >= 6 and wb[2] == 1 and wb[3] == "Dr Démo" and wb[4] == 64, str(wb))
         rp = await pg.evaluate("(async () => { P.definitif = ['pl1']; freezeItem(P.items.find(i => i.id === 'pl1')); const g = await creerGel(); const m = await reportModel(g, { textes: true, sap: true }); return m && m.sap ? reportMD(m).md : 'x'; })()")
         ok("Rapport : annexe « Plan d'analyse statistique (version 1…) », texte Méthodes prévu, tableau des versions", "Annexe — Plan d'analyse statistique (version 1" in rp and "Texte Méthodes prévu" in rp and "Versions du plan d'analyse" in rp, rp[-500:])
-        await pg.evaluate("pfSave(true)"); await pg.wait_for_timeout(1500); files = await pg.evaluate("__ls()")
+        await pg.evaluate("pfSave(true)")
+        # Attente active (jusqu'à 20 s) : l'écriture dans le dossier du projet peut être plus lente sur certaines machines
+        for _ in range(40):
+            await pg.wait_for_timeout(500); files = await pg.evaluate("__ls()")
+            if sum(f.startswith("plan_analyse/") for f in files) >= 3: break
         pf = [f for f in files if f.startswith("plan_analyse/")]
         ok("Dossier du projet : plan_analyse/ (version Markdown et JSON, journal du plan)", any(re.fullmatch(r"plan_analyse/plan_analyse_v1_\d{4}-\d{2}-\d{2}\.md", f) for f in pf) and any(f.endswith(".json") for f in pf) and "plan_analyse/journal_plan.csv" in pf, str(pf))
         js = json.loads(await pg.evaluate("__read(__ls().find(f => /plan_analyse_v1_.*json$/.test(f))).then(b => b.text())"))
