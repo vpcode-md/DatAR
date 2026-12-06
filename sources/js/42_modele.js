@@ -34,7 +34,7 @@ function mdIndex(t, cle) { const M = mdState() || { ord: {} }; const ord = M.ord
   if (ord) for (const a of m.values()) a.sort((x, y) => { const dx = toDate(x[ord]), dy = toDate(y[ord]); return (dx ? +dx : Infinity) - (dy ? +dy : Infinity); });
   let max = 0, tot = 0; for (const a of m.values()) { max = Math.max(max, a.length); tot += a.length; }
   const o = { ord, cle, n: t.rows.length, m, max, mean: m.size ? tot / m.size : 0 }; MD_CACHE.set(t.rows, o); return o; }
-function mdNat(t, c, rows) { const d = dico(t, c); if (d && d.Nature) return d.Nature; const v = (rows || []).map(r => r[c]).filter(x => !isMissing(x)).slice(0, 300); if (!v.length) return "nominale";
+function mdNat(t, c, rows) { const d = dico(t, c); if (d && d.Nature) return NAT_BASE[d.Nature] || d.Nature; const v = (rows || []).map(r => r[c]).filter(x => !isMissing(x)).slice(0, 300); if (!v.length) return "nominale";
   if (v.filter(x => isFinite(num(x))).length >= 0.9 * v.length) return new Set(v.map(String)).size <= 2 ? "binaire" : "continue"; if (v.filter(x => toDate(x)).length >= 0.9 * v.length) return "date"; return new Set(v.map(String)).size <= 12 ? "nominale" : "texte"; }
 
 /* ---------- Règles d'agrégation (une ligne par patient) ---------- */

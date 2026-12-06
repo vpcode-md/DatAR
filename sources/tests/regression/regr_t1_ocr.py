@@ -49,8 +49,11 @@ async def main():
         html = DIST.read_text(encoding="utf-8"); csp = re.search(r'Content-Security-Policy" content="([^"]+)"', html).group(1)
         import re as _re
         sp = _re.search(r"script-src([^;]*);", csp).group(1); wk = _re.search(r"worker-src([^;]*);", csp).group(1); im = _re.search(r"img-src([^;]*);", csp).group(1)
-        ok("Politique de sécurité : aucun script, worker ni image externe ; connexions réservées au LLM choisi (HTTPS ou serveur local)", "http" not in sp + wk + im and "connect-src blob: data: https: http://localhost:* http://127.0.0.1:*" in csp, csp)
-        ok("Aucune adresse de chargement externe dans la page (adresses par défaut de Tesseract neutralisées)", "cdn.jsdelivr.net" not in html, "")
+        ENG = ["https://webr.r-wasm.org", "https://cdn.jsdelivr.net/pyodide/"]   # moteurs R et Python de « Exécuter et comparer », chargés après accord explicite
+        rest = sp + wk + im
+        for e in ENG: rest = rest.replace(e, "")
+        ok("Politique de sécurité : aucun script, worker ni image externe hormis les deux moteurs R/Python (accord explicite) ; connexions réservées au LLM choisi et à ces moteurs", "http" not in rest and "connect-src blob: data: https: http://localhost:* http://127.0.0.1:*" in csp, csp)
+        ok("Aucune adresse de chargement externe dans la page hormis le moteur Python (adresses par défaut de Tesseract neutralisées)", "cdn.jsdelivr.net" not in html.replace("cdn.jsdelivr.net/pyodide/", ""), "")
         ok("Aucune erreur JavaScript", not errs, str(errs))
         await b.close()
     print(f"\n{sum(RES)}/{len(RES)} tests passés"); raise SystemExit(0 if all(RES) else 1)

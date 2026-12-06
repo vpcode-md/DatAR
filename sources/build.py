@@ -15,7 +15,9 @@ import hashlib, base64
 def sri(p): return "sha384-" + base64.b64encode(hashlib.sha384(p.read_bytes()).digest()).decode()
 # Version locale : entièrement hors ligne, OCR compris (moteur Tesseract, cœur WebAssembly et modèle français intégrés) ;
 # aucune connexion n'est faite sans LLM vérifié ; connect-src accepte HTTPS (et un serveur local) pour le LLM choisi par l'utilisateur ; aucun script ni image externe.
-CSP = """<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src blob:; connect-src blob: data: https: http://localhost:* http://127.0.0.1:*; img-src data: blob:; style-src 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'">"""
+# CSP : 'unsafe-eval' et les deux hôtes webr.r-wasm.org / cdn.jsdelivr.net/pyodide servent uniquement à « Exécuter et comparer » (moteurs R et Python
+# téléchargés après accord explicite ; le worker de webR, créé en blob:, hérite de cette politique et en a besoin). L'application n'appelle jamais eval.
+CSP = """<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob: https://webr.r-wasm.org https://cdn.jsdelivr.net/pyodide/; worker-src blob: https://webr.r-wasm.org; connect-src blob: data: https: http://localhost:* http://127.0.0.1:*; img-src data: blob:; style-src 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'">"""
 # OCR hors ligne : bibliothèque, worker, cœur WebAssembly (SIMD, LSTM) et modèle de langue français (4.0.0_best_int), versions figées
 OCR = [("ocr-lib", L/"tesseract.js/dist/tesseract.min.js", "text"), ("ocr-worker", L/"tesseract.js/dist/worker.min.js", "text"),
        ("ocr-core", L/"tesseract.js-core/tesseract-core-simd-lstm.wasm.js", "text"), ("ocr-fra", L/"@tesseract.js-data/fra/4.0.0_best_int/fra.traineddata.gz", "b64"),
@@ -46,7 +48,7 @@ def page(offline, hosted=False):
         return '<script src="' + u + '" integrity="' + sri(p) + '" crossorigin="anonymous"></script>'
     libs = "\n".join(lib(n, u, p) for n, u, p in CDN)
     app_js = js.replace("</script", ESC_SCRIPT)
-    net = "version hébergée (OCR : utilisez la version locale)" if hosted else "Fonctionne sans Internet · données traitées sur ce poste"
+    net = "version hébergée · données traitées sur ce poste" if hosted else "Fonctionne sans Internet · données traitées sur ce poste"
     views = "".join('<section class="view" id="v-' + v + '"></section>' for v in VIEWS)
     return f"""<!DOCTYPE html>
 <!-- DatAR — Copyright (c) 2026 Vincent Pey et les contributeurs de DatAR. SPDX-License-Identifier: EUPL-1.2. Licence : https://interoperable-europe.ec.europa.eu/collection/eupl/eupl-text-eupl-12 · Sources : https://github.com/vpcode-md/DatAR -->

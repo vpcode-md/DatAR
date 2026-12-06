@@ -1,0 +1,4462 @@
+{
+ "engines": {
+  "DatAR": "DatAR (moteur JavaScript, HeadlessChrome/158.0.8127.36 Safari/537.36)",
+  "R": "R version 4.3.3 (2024-02-29) ; stats 4.3.3",
+  "Python": "Python 3.13.18 \u2014 numpy 2.5.3, scipy 1.18.1, statsmodels 0.15.0, pandas 2.3.3",
+  "DatAR v2026.12.02": "DatAR (moteur JavaScript, HeadlessChrome/158.0.8127.36 Safari/537.36)"
+ },
+ "rows": [
+  {
+   "set": "SiRstv",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "ss_b",
+   "lre": 14.028674557717483
+  },
+  {
+   "set": "SiRstv",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "ss_w",
+   "lre": 13.118595067379237
+  },
+  {
+   "set": "SiRstv",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "ms_b",
+   "lre": 14.028674557717483
+  },
+  {
+   "set": "SiRstv",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "ms_w",
+   "lre": 13.118777889727507
+  },
+  {
+   "set": "SiRstv",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "F",
+   "lre": 13.059093943074506
+  },
+  {
+   "set": "SiRstv",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "r2",
+   "lre": 13.172099952744333
+  },
+  {
+   "set": "SiRstv",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "resid_sd",
+   "lre": 13.412632636872733
+  },
+  {
+   "set": "SiRstv",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "ss_b",
+   "lre": 12.744980124385984
+  },
+  {
+   "set": "SiRstv",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "ss_w",
+   "lre": 12.88849034612352
+  },
+  {
+   "set": "SiRstv",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "ms_b",
+   "lre": 12.744980124385984
+  },
+  {
+   "set": "SiRstv",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "ms_w",
+   "lre": 12.888597964630303
+  },
+  {
+   "set": "SiRstv",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "F",
+   "lre": 13.294248159470401
+  },
+  {
+   "set": "SiRstv",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "r2",
+   "lre": 13.378288456003055
+  },
+  {
+   "set": "SiRstv",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "resid_sd",
+   "lre": 13.172600098326162
+  },
+  {
+   "set": "SiRstv",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "ss_b",
+   "lre": 12.125427246151494
+  },
+  {
+   "set": "SiRstv",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "ss_w",
+   "lre": 13.118595067379237
+  },
+  {
+   "set": "SiRstv",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "ms_b",
+   "lre": 12.125427246151494
+  },
+  {
+   "set": "SiRstv",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "ms_w",
+   "lre": 13.118777889727507
+  },
+  {
+   "set": "SiRstv",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "F",
+   "lre": 12.082455458009681
+  },
+  {
+   "set": "SiRstv",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "r2",
+   "lre": 12.1765310865175
+  },
+  {
+   "set": "SiRstv",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "resid_sd",
+   "lre": 13.412632636872733
+  },
+  {
+   "set": "SiRstv",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "ss_b",
+   "lre": null
+  },
+  {
+   "set": "SiRstv",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "ss_w",
+   "lre": null
+  },
+  {
+   "set": "SiRstv",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "ms_b",
+   "lre": null
+  },
+  {
+   "set": "SiRstv",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "ms_w",
+   "lre": null
+  },
+  {
+   "set": "SiRstv",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "F",
+   "lre": 12.424799129511271
+  },
+  {
+   "set": "SiRstv",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "r2",
+   "lre": null
+  },
+  {
+   "set": "SiRstv",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "resid_sd",
+   "lre": null
+  },
+  {
+   "set": "SmLs01",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "ss_b",
+   "lre": 15.0
+  },
+  {
+   "set": "SmLs01",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "ss_w",
+   "lre": 15.0
+  },
+  {
+   "set": "SmLs01",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "ms_b",
+   "lre": 15.0
+  },
+  {
+   "set": "SmLs01",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "ms_w",
+   "lre": 15.0
+  },
+  {
+   "set": "SmLs01",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "F",
+   "lre": 15.0
+  },
+  {
+   "set": "SmLs01",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "r2",
+   "lre": 15.0
+  },
+  {
+   "set": "SmLs01",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "resid_sd",
+   "lre": 15.0
+  },
+  {
+   "set": "SmLs01",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "ss_b",
+   "lre": 15.0
+  },
+  {
+   "set": "SmLs01",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "ss_w",
+   "lre": 15.0
+  },
+  {
+   "set": "SmLs01",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "ms_b",
+   "lre": 15.0
+  },
+  {
+   "set": "SmLs01",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "ms_w",
+   "lre": 15.0
+  },
+  {
+   "set": "SmLs01",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "F",
+   "lre": 15.0
+  },
+  {
+   "set": "SmLs01",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "r2",
+   "lre": 15.0
+  },
+  {
+   "set": "SmLs01",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "resid_sd",
+   "lre": 15.0
+  },
+  {
+   "set": "SmLs01",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "ss_b",
+   "lre": 14.480929047580847
+  },
+  {
+   "set": "SmLs01",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "ss_w",
+   "lre": 15.0
+  },
+  {
+   "set": "SmLs01",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "ms_b",
+   "lre": 14.480929047580847
+  },
+  {
+   "set": "SmLs01",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "ms_w",
+   "lre": 15.0
+  },
+  {
+   "set": "SmLs01",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "F",
+   "lre": 14.541210165226742
+  },
+  {
+   "set": "SmLs01",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "r2",
+   "lre": 14.735229820978342
+  },
+  {
+   "set": "SmLs01",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "resid_sd",
+   "lre": 15.0
+  },
+  {
+   "set": "SmLs01",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "ss_b",
+   "lre": null
+  },
+  {
+   "set": "SmLs01",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "ss_w",
+   "lre": null
+  },
+  {
+   "set": "SmLs01",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "ms_b",
+   "lre": null
+  },
+  {
+   "set": "SmLs01",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "ms_w",
+   "lre": null
+  },
+  {
+   "set": "SmLs01",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "F",
+   "lre": 14.39144784489341
+  },
+  {
+   "set": "SmLs01",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "r2",
+   "lre": null
+  },
+  {
+   "set": "SmLs01",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "resid_sd",
+   "lre": null
+  },
+  {
+   "set": "SmLs02",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "ss_b",
+   "lre": 15.0
+  },
+  {
+   "set": "SmLs02",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "ss_w",
+   "lre": 15.0
+  },
+  {
+   "set": "SmLs02",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "ms_b",
+   "lre": 15.0
+  },
+  {
+   "set": "SmLs02",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "ms_w",
+   "lre": 15.0
+  },
+  {
+   "set": "SmLs02",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "F",
+   "lre": 15.0
+  },
+  {
+   "set": "SmLs02",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "r2",
+   "lre": 15.0
+  },
+  {
+   "set": "SmLs02",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "resid_sd",
+   "lre": 15.0
+  },
+  {
+   "set": "SmLs02",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "ss_b",
+   "lre": 14.20856780494131
+  },
+  {
+   "set": "SmLs02",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "ss_w",
+   "lre": 15.0
+  },
+  {
+   "set": "SmLs02",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "ms_b",
+   "lre": 14.313303155461323
+  },
+  {
+   "set": "SmLs02",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "ms_w",
+   "lre": 15.0
+  },
+  {
+   "set": "SmLs02",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "F",
+   "lre": 14.305477817949367
+  },
+  {
+   "set": "SmLs02",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "r2",
+   "lre": 14.373103723405467
+  },
+  {
+   "set": "SmLs02",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "resid_sd",
+   "lre": 15.0
+  },
+  {
+   "set": "SmLs02",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "ss_b",
+   "lre": 14.293998000265937
+  },
+  {
+   "set": "SmLs02",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "ss_w",
+   "lre": 15.0
+  },
+  {
+   "set": "SmLs02",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "ms_b",
+   "lre": 14.293998000265937
+  },
+  {
+   "set": "SmLs02",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "ms_w",
+   "lre": 15.0
+  },
+  {
+   "set": "SmLs02",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "F",
+   "lre": 14.226296571901742
+  },
+  {
+   "set": "SmLs02",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "r2",
+   "lre": 14.498042460013767
+  },
+  {
+   "set": "SmLs02",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "resid_sd",
+   "lre": 15.0
+  },
+  {
+   "set": "SmLs02",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "ss_b",
+   "lre": null
+  },
+  {
+   "set": "SmLs02",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "ss_w",
+   "lre": null
+  },
+  {
+   "set": "SmLs02",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "ms_b",
+   "lre": null
+  },
+  {
+   "set": "SmLs02",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "ms_w",
+   "lre": null
+  },
+  {
+   "set": "SmLs02",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "F",
+   "lre": 14.305477817949367
+  },
+  {
+   "set": "SmLs02",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "r2",
+   "lre": null
+  },
+  {
+   "set": "SmLs02",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "resid_sd",
+   "lre": null
+  },
+  {
+   "set": "SmLs03",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "ss_b",
+   "lre": 15.0
+  },
+  {
+   "set": "SmLs03",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "ss_w",
+   "lre": 15.0
+  },
+  {
+   "set": "SmLs03",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "ms_b",
+   "lre": 15.0
+  },
+  {
+   "set": "SmLs03",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "ms_w",
+   "lre": 15.0
+  },
+  {
+   "set": "SmLs03",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "F",
+   "lre": 15.0
+  },
+  {
+   "set": "SmLs03",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "r2",
+   "lre": 15.0
+  },
+  {
+   "set": "SmLs03",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "resid_sd",
+   "lre": 15.0
+  },
+  {
+   "set": "SmLs03",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "ss_b",
+   "lre": 13.35975177340393
+  },
+  {
+   "set": "SmLs03",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "ss_w",
+   "lre": 15.0
+  },
+  {
+   "set": "SmLs03",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "ms_b",
+   "lre": 13.347566359331491
+  },
+  {
+   "set": "SmLs03",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "ms_w",
+   "lre": 14.982618493791247
+  },
+  {
+   "set": "SmLs03",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "F",
+   "lre": 13.346811720597909
+  },
+  {
+   "set": "SmLs03",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "r2",
+   "lre": 13.631710559262542
+  },
+  {
+   "set": "SmLs03",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "resid_sd",
+   "lre": 15.0
+  },
+  {
+   "set": "SmLs03",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "ss_b",
+   "lre": 12.751556339219938
+  },
+  {
+   "set": "SmLs03",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "ss_w",
+   "lre": 14.178373019584559
+  },
+  {
+   "set": "SmLs03",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "ms_b",
+   "lre": 12.751556339219938
+  },
+  {
+   "set": "SmLs03",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "ms_w",
+   "lre": 14.18098614755808
+  },
+  {
+   "set": "SmLs03",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "F",
+   "lre": 12.767836973855273
+  },
+  {
+   "set": "SmLs03",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "r2",
+   "lre": 13.044146979891469
+  },
+  {
+   "set": "SmLs03",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "resid_sd",
+   "lre": 14.495951921165354
+  },
+  {
+   "set": "SmLs03",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "ss_b",
+   "lre": null
+  },
+  {
+   "set": "SmLs03",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "ss_w",
+   "lre": null
+  },
+  {
+   "set": "SmLs03",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "ms_b",
+   "lre": null
+  },
+  {
+   "set": "SmLs03",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "ms_w",
+   "lre": null
+  },
+  {
+   "set": "SmLs03",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "F",
+   "lre": 13.353442299496923
+  },
+  {
+   "set": "SmLs03",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "r2",
+   "lre": null
+  },
+  {
+   "set": "SmLs03",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "resid_sd",
+   "lre": null
+  },
+  {
+   "set": "AtmWtAg",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "ss_b",
+   "lre": 10.240161180147147
+  },
+  {
+   "set": "AtmWtAg",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "ss_w",
+   "lre": 10.904479357766329
+  },
+  {
+   "set": "AtmWtAg",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "ms_b",
+   "lre": 10.240161180147147
+  },
+  {
+   "set": "AtmWtAg",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "ms_w",
+   "lre": 10.904293968113006
+  },
+  {
+   "set": "AtmWtAg",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "F",
+   "lre": 10.15497792219507
+  },
+  {
+   "set": "AtmWtAg",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "r2",
+   "lre": 10.284256050433312
+  },
+  {
+   "set": "AtmWtAg",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "resid_sd",
+   "lre": 11.205556250892151
+  },
+  {
+   "set": "AtmWtAg",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "ss_b",
+   "lre": 9.649293244253517
+  },
+  {
+   "set": "AtmWtAg",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "ss_w",
+   "lre": 11.114660890350201
+  },
+  {
+   "set": "AtmWtAg",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "ms_b",
+   "lre": 9.649293244253517
+  },
+  {
+   "set": "AtmWtAg",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "ms_w",
+   "lre": 11.115192729410351
+  },
+  {
+   "set": "AtmWtAg",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "F",
+   "lre": 9.664412202886254
+  },
+  {
+   "set": "AtmWtAg",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "r2",
+   "lre": 9.79367400741967
+  },
+  {
+   "set": "AtmWtAg",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "resid_sd",
+   "lre": 11.415689881307712
+  },
+  {
+   "set": "AtmWtAg",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "ss_b",
+   "lre": 8.881667665109642
+  },
+  {
+   "set": "AtmWtAg",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "ss_w",
+   "lre": 10.904479357766329
+  },
+  {
+   "set": "AtmWtAg",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "ms_b",
+   "lre": 8.881667665109642
+  },
+  {
+   "set": "AtmWtAg",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "ms_w",
+   "lre": 10.904293968113006
+  },
+  {
+   "set": "AtmWtAg",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "F",
+   "lre": 8.877564748732231
+  },
+  {
+   "set": "AtmWtAg",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "r2",
+   "lre": 9.006826222495583
+  },
+  {
+   "set": "AtmWtAg",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "resid_sd",
+   "lre": 11.205556250892151
+  },
+  {
+   "set": "AtmWtAg",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "ss_b",
+   "lre": null
+  },
+  {
+   "set": "AtmWtAg",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "ss_w",
+   "lre": null
+  },
+  {
+   "set": "AtmWtAg",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "ms_b",
+   "lre": null
+  },
+  {
+   "set": "AtmWtAg",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "ms_w",
+   "lre": null
+  },
+  {
+   "set": "AtmWtAg",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "F",
+   "lre": 8.486443965757948
+  },
+  {
+   "set": "AtmWtAg",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "r2",
+   "lre": null
+  },
+  {
+   "set": "AtmWtAg",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "resid_sd",
+   "lre": null
+  },
+  {
+   "set": "SmLs04",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "ss_b",
+   "lre": 10.052088936015721
+  },
+  {
+   "set": "SmLs04",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "ss_w",
+   "lre": 10.286172789198433
+  },
+  {
+   "set": "SmLs04",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "ms_b",
+   "lre": 10.052088936015721
+  },
+  {
+   "set": "SmLs04",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "ms_w",
+   "lre": 10.286173274561072
+  },
+  {
+   "set": "SmLs04",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "F",
+   "lre": 10.432299085341425
+  },
+  {
+   "set": "SmLs04",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "r2",
+   "lre": 10.718598598975372
+  },
+  {
+   "set": "SmLs04",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "resid_sd",
+   "lre": 10.587203561442898
+  },
+  {
+   "set": "SmLs04",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "ss_b",
+   "lre": 10.052093466081374
+  },
+  {
+   "set": "SmLs04",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "ss_w",
+   "lre": 10.286183143719072
+  },
+  {
+   "set": "SmLs04",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "ms_b",
+   "lre": 10.052075993231366
+  },
+  {
+   "set": "SmLs04",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "ms_w",
+   "lre": 10.286173274561072
+  },
+  {
+   "set": "SmLs04",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "F",
+   "lre": 10.432301073382275
+  },
+  {
+   "set": "SmLs04",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "r2",
+   "lre": 10.718577700594285
+  },
+  {
+   "set": "SmLs04",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "resid_sd",
+   "lre": 10.587203561442898
+  },
+  {
+   "set": "SmLs04",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "ss_b",
+   "lre": 9.115213641791012
+  },
+  {
+   "set": "SmLs04",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "ss_w",
+   "lre": 10.286170718323929
+  },
+  {
+   "set": "SmLs04",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "ms_b",
+   "lre": 9.115213641791012
+  },
+  {
+   "set": "SmLs04",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "ms_w",
+   "lre": 10.286170362393369
+  },
+  {
+   "set": "SmLs04",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "F",
+   "lre": 9.14554598759471
+  },
+  {
+   "set": "SmLs04",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "r2",
+   "lre": 9.431852305270477
+  },
+  {
+   "set": "SmLs04",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "resid_sd",
+   "lre": 10.58720123170561
+  },
+  {
+   "set": "SmLs04",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "ss_b",
+   "lre": null
+  },
+  {
+   "set": "SmLs04",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "ss_w",
+   "lre": null
+  },
+  {
+   "set": "SmLs04",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "ms_b",
+   "lre": null
+  },
+  {
+   "set": "SmLs04",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "ms_w",
+   "lre": null
+  },
+  {
+   "set": "SmLs04",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "F",
+   "lre": 8.526504019945722
+  },
+  {
+   "set": "SmLs04",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "r2",
+   "lre": null
+  },
+  {
+   "set": "SmLs04",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "resid_sd",
+   "lre": null
+  },
+  {
+   "set": "SmLs05",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "ss_b",
+   "lre": 9.944929200581225
+  },
+  {
+   "set": "SmLs05",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "ss_w",
+   "lre": 10.286172375022742
+  },
+  {
+   "set": "SmLs05",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "ms_b",
+   "lre": 9.944929200581225
+  },
+  {
+   "set": "SmLs05",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "ms_w",
+   "lre": 10.286173274561072
+  },
+  {
+   "set": "SmLs05",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "F",
+   "lre": 10.209155865372068
+  },
+  {
+   "set": "SmLs05",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "r2",
+   "lre": 10.48638588338636
+  },
+  {
+   "set": "SmLs05",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "resid_sd",
+   "lre": 10.587203561442898
+  },
+  {
+   "set": "SmLs05",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "ss_b",
+   "lre": 9.944927510074798
+  },
+  {
+   "set": "SmLs05",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "ss_w",
+   "lre": 10.286135929108655
+  },
+  {
+   "set": "SmLs05",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "ms_b",
+   "lre": 9.944936807941575
+  },
+  {
+   "set": "SmLs05",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "ms_w",
+   "lre": 10.286173274561072
+  },
+  {
+   "set": "SmLs05",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "F",
+   "lre": 10.20917972246293
+  },
+  {
+   "set": "SmLs05",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "r2",
+   "lre": 10.486406240560951
+  },
+  {
+   "set": "SmLs05",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "resid_sd",
+   "lre": 10.587203561442898
+  },
+  {
+   "set": "SmLs05",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "ss_b",
+   "lre": 7.546127339961839
+  },
+  {
+   "set": "SmLs05",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "ss_w",
+   "lre": 10.28616243492466
+  },
+  {
+   "set": "SmLs05",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "ms_b",
+   "lre": 7.546127339961839
+  },
+  {
+   "set": "SmLs05",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "ms_w",
+   "lre": 10.28616308205954
+  },
+  {
+   "set": "SmLs05",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "F",
+   "lre": 7.545337834128435
+  },
+  {
+   "set": "SmLs05",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "r2",
+   "lre": 7.822564906421109
+  },
+  {
+   "set": "SmLs05",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "resid_sd",
+   "lre": 10.587194242568732
+  },
+  {
+   "set": "SmLs05",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "ss_b",
+   "lre": null
+  },
+  {
+   "set": "SmLs05",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "ss_w",
+   "lre": null
+  },
+  {
+   "set": "SmLs05",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "ms_b",
+   "lre": null
+  },
+  {
+   "set": "SmLs05",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "ms_w",
+   "lre": null
+  },
+  {
+   "set": "SmLs05",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "F",
+   "lre": 8.286170218842841
+  },
+  {
+   "set": "SmLs05",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "r2",
+   "lre": null
+  },
+  {
+   "set": "SmLs05",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "resid_sd",
+   "lre": null
+  },
+  {
+   "set": "SmLs06",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "ss_b",
+   "lre": 9.935076594518744
+  },
+  {
+   "set": "SmLs06",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "ss_w",
+   "lre": 10.286172375022742
+  },
+  {
+   "set": "SmLs06",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "ms_b",
+   "lre": 9.935076594518744
+  },
+  {
+   "set": "SmLs06",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "ms_w",
+   "lre": 10.286173274561072
+  },
+  {
+   "set": "SmLs06",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "F",
+   "lre": 10.19121960558074
+  },
+  {
+   "set": "SmLs06",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "r2",
+   "lre": 10.467527500318432
+  },
+  {
+   "set": "SmLs06",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "resid_sd",
+   "lre": 10.587203561442898
+  },
+  {
+   "set": "SmLs06",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "ss_b",
+   "lre": 9.935431984753532
+  },
+  {
+   "set": "SmLs06",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "ss_w",
+   "lre": 10.285809377695058
+  },
+  {
+   "set": "SmLs06",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "ms_b",
+   "lre": 9.935441288590745
+  },
+  {
+   "set": "SmLs06",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "ms_w",
+   "lre": 10.285838503212895
+  },
+  {
+   "set": "SmLs06",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "F",
+   "lre": 10.192141116937732
+  },
+  {
+   "set": "SmLs06",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "r2",
+   "lre": 10.468446757051714
+  },
+  {
+   "set": "SmLs06",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "resid_sd",
+   "lre": 10.586868207883622
+  },
+  {
+   "set": "SmLs06",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "ss_b",
+   "lre": 7.9823899342684275
+  },
+  {
+   "set": "SmLs06",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "ss_w",
+   "lre": 10.286106111999176
+  },
+  {
+   "set": "SmLs06",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "ms_b",
+   "lre": 7.9823899342684275
+  },
+  {
+   "set": "SmLs06",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "ms_w",
+   "lre": 10.286106299643857
+  },
+  {
+   "set": "SmLs06",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "F",
+   "lre": 7.980237199491168
+  },
+  {
+   "set": "SmLs06",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "r2",
+   "lre": 8.256545786047093
+  },
+  {
+   "set": "SmLs06",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "resid_sd",
+   "lre": 10.587136004135095
+  },
+  {
+   "set": "SmLs06",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "ss_b",
+   "lre": null
+  },
+  {
+   "set": "SmLs06",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "ss_w",
+   "lre": null
+  },
+  {
+   "set": "SmLs06",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "ms_b",
+   "lre": null
+  },
+  {
+   "set": "SmLs06",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "ms_w",
+   "lre": null
+  },
+  {
+   "set": "SmLs06",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "F",
+   "lre": 6.46943429912197
+  },
+  {
+   "set": "SmLs06",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "r2",
+   "lre": null
+  },
+  {
+   "set": "SmLs06",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "resid_sd",
+   "lre": null
+  },
+  {
+   "set": "SmLs07",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "ss_b",
+   "lre": 4.031435332969793
+  },
+  {
+   "set": "SmLs07",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "ss_w",
+   "lre": 4.26476789253181
+  },
+  {
+   "set": "SmLs07",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "ms_b",
+   "lre": 4.031435332969793
+  },
+  {
+   "set": "SmLs07",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "ms_w",
+   "lre": 4.264767892532333
+  },
+  {
+   "set": "SmLs07",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "F",
+   "lre": 4.412723269252927
+  },
+  {
+   "set": "SmLs07",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "r2",
+   "lre": 4.699038113725123
+  },
+  {
+   "set": "SmLs07",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "resid_sd",
+   "lre": 4.565803789495536
+  },
+  {
+   "set": "SmLs07",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "ss_b",
+   "lre": 4.027297846711247
+  },
+  {
+   "set": "SmLs07",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "ss_w",
+   "lre": 4.157471726764842
+  },
+  {
+   "set": "SmLs07",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "ms_b",
+   "lre": 4.027297846694132
+  },
+  {
+   "set": "SmLs07",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "ms_w",
+   "lre": 4.157471726730126
+  },
+  {
+   "set": "SmLs07",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "F",
+   "lre": 4.614050939799352
+  },
+  {
+   "set": "SmLs07",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "r2",
+   "lre": 4.900362777349722
+  },
+  {
+   "set": "SmLs07",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "resid_sd",
+   "lre": 4.45850927753526
+  },
+  {
+   "set": "SmLs07",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "ss_b",
+   "lre": 2.569161166541288
+  },
+  {
+   "set": "SmLs07",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "ss_w",
+   "lre": 3.771937108034891
+  },
+  {
+   "set": "SmLs07",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "ms_b",
+   "lre": 2.569161166541288
+  },
+  {
+   "set": "SmLs07",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "ms_w",
+   "lre": 3.77193710803497
+  },
+  {
+   "set": "SmLs07",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "F",
+   "lre": 2.597353060294879
+  },
+  {
+   "set": "SmLs07",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "r2",
+   "lre": 2.8841893363606848
+  },
+  {
+   "set": "SmLs07",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "resid_sd",
+   "lre": 4.0729854589225525
+  },
+  {
+   "set": "SmLs07",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "ss_b",
+   "lre": null
+  },
+  {
+   "set": "SmLs07",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "ss_w",
+   "lre": null
+  },
+  {
+   "set": "SmLs07",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "ms_b",
+   "lre": null
+  },
+  {
+   "set": "SmLs07",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "ms_w",
+   "lre": null
+  },
+  {
+   "set": "SmLs07",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "F",
+   "lre": 2.7203810393030974
+  },
+  {
+   "set": "SmLs07",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "r2",
+   "lre": null
+  },
+  {
+   "set": "SmLs07",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "resid_sd",
+   "lre": null
+  },
+  {
+   "set": "SmLs08",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "ss_b",
+   "lre": 3.924279628646493
+  },
+  {
+   "set": "SmLs08",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "ss_w",
+   "lre": 4.26482431020442
+  },
+  {
+   "set": "SmLs08",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "ms_b",
+   "lre": 3.924279628646493
+  },
+  {
+   "set": "SmLs08",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "ms_w",
+   "lre": 4.26482431020426
+  },
+  {
+   "set": "SmLs08",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "F",
+   "lre": 4.18911589221875
+  },
+  {
+   "set": "SmLs08",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "r2",
+   "lre": 4.46635623030281
+  },
+  {
+   "set": "SmLs08",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "resid_sd",
+   "lre": 4.565860206400099
+  },
+  {
+   "set": "SmLs08",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "ss_b",
+   "lre": 3.8861763453910014
+  },
+  {
+   "set": "SmLs08",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "ss_w",
+   "lre": 2.6740314668379965
+  },
+  {
+   "set": "SmLs08",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "ms_b",
+   "lre": 3.8861763453910014
+  },
+  {
+   "set": "SmLs08",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "ms_w",
+   "lre": 2.674031466837991
+  },
+  {
+   "set": "SmLs08",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "F",
+   "lre": 2.7024493860825243
+  },
+  {
+   "set": "SmLs08",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "r2",
+   "lre": 2.9792697197153424
+  },
+  {
+   "set": "SmLs08",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "resid_sd",
+   "lre": 2.975291261507976
+  },
+  {
+   "set": "SmLs08",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "ss_b",
+   "lre": 1.656798557384452
+  },
+  {
+   "set": "SmLs08",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "ss_w",
+   "lre": 2.6087058790602096
+  },
+  {
+   "set": "SmLs08",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "ms_b",
+   "lre": 1.656798557384452
+  },
+  {
+   "set": "SmLs08",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "ms_w",
+   "lre": 2.608705879060221
+  },
+  {
+   "set": "SmLs08",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "F",
+   "lre": 1.6118749160647066
+  },
+  {
+   "set": "SmLs08",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "r2",
+   "lre": 1.8840645307757147
+  },
+  {
+   "set": "SmLs08",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "resid_sd",
+   "lre": 2.9100029402531775
+  },
+  {
+   "set": "SmLs08",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "ss_b",
+   "lre": null
+  },
+  {
+   "set": "SmLs08",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "ss_w",
+   "lre": null
+  },
+  {
+   "set": "SmLs08",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "ms_b",
+   "lre": null
+  },
+  {
+   "set": "SmLs08",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "ms_w",
+   "lre": null
+  },
+  {
+   "set": "SmLs08",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "F",
+   "lre": 2.176507532011471
+  },
+  {
+   "set": "SmLs08",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "r2",
+   "lre": null
+  },
+  {
+   "set": "SmLs08",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "resid_sd",
+   "lre": null
+  },
+  {
+   "set": "SmLs09",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "ss_b",
+   "lre": 3.914426406764257
+  },
+  {
+   "set": "SmLs09",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "ss_w",
+   "lre": 4.264830231524867
+  },
+  {
+   "set": "SmLs09",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "ms_b",
+   "lre": 3.914426406764257
+  },
+  {
+   "set": "SmLs09",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "ms_w",
+   "lre": 4.264830231525032
+  },
+  {
+   "set": "SmLs09",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "F",
+   "lre": 4.171150731940197
+  },
+  {
+   "set": "SmLs09",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "r2",
+   "lre": 4.447473103031533
+  },
+  {
+   "set": "SmLs09",
+   "kind": "anova",
+   "eng": "DatAR",
+   "stat": "resid_sd",
+   "lre": 4.565866127641622
+  },
+  {
+   "set": "SmLs09",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "ss_b",
+   "lre": 2.9695020686523868
+  },
+  {
+   "set": "SmLs09",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "ss_w",
+   "lre": 0.0
+  },
+  {
+   "set": "SmLs09",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "ms_b",
+   "lre": 2.9695020686523868
+  },
+  {
+   "set": "SmLs09",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "ms_w",
+   "lre": 0.0
+  },
+  {
+   "set": "SmLs09",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "F",
+   "lre": 0.18267160041416405
+  },
+  {
+   "set": "SmLs09",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "r2",
+   "lre": 0.2984019214082276
+  },
+  {
+   "set": "SmLs09",
+   "kind": "anova",
+   "eng": "R",
+   "stat": "resid_sd",
+   "lre": 0.15027771844572513
+  },
+  {
+   "set": "SmLs09",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "ss_b",
+   "lre": 1.0954976796545706
+  },
+  {
+   "set": "SmLs09",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "ss_w",
+   "lre": 2.190130138557477
+  },
+  {
+   "set": "SmLs09",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "ms_b",
+   "lre": 1.0954976796545706
+  },
+  {
+   "set": "SmLs09",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "ms_w",
+   "lre": 2.1901301385574823
+  },
+  {
+   "set": "SmLs09",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "F",
+   "lre": 1.0646989987712407
+  },
+  {
+   "set": "SmLs09",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "r2",
+   "lre": 1.3230271378449807
+  },
+  {
+   "set": "SmLs09",
+   "kind": "anova",
+   "eng": "Python",
+   "stat": "resid_sd",
+   "lre": 2.4918592441495946
+  },
+  {
+   "set": "SmLs09",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "ss_b",
+   "lre": null
+  },
+  {
+   "set": "SmLs09",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "ss_w",
+   "lre": null
+  },
+  {
+   "set": "SmLs09",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "ms_b",
+   "lre": null
+  },
+  {
+   "set": "SmLs09",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "ms_w",
+   "lre": null
+  },
+  {
+   "set": "SmLs09",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "F",
+   "lre": 0.47990882029524706
+  },
+  {
+   "set": "SmLs09",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "r2",
+   "lre": null
+  },
+  {
+   "set": "SmLs09",
+   "kind": "anova",
+   "eng": "DatAR v2026.12.02",
+   "stat": "resid_sd",
+   "lre": null
+  },
+  {
+   "set": "PiDigits",
+   "kind": "univ",
+   "eng": "DatAR",
+   "stat": "mean",
+   "lre": 15.0
+  },
+  {
+   "set": "PiDigits",
+   "kind": "univ",
+   "eng": "DatAR",
+   "stat": "sd",
+   "lre": 15.0
+  },
+  {
+   "set": "PiDigits",
+   "kind": "univ",
+   "eng": "DatAR",
+   "stat": "r1",
+   "lre": 14.35687703531393
+  },
+  {
+   "set": "PiDigits",
+   "kind": "univ",
+   "eng": "R",
+   "stat": "mean",
+   "lre": 15.0
+  },
+  {
+   "set": "PiDigits",
+   "kind": "univ",
+   "eng": "R",
+   "stat": "sd",
+   "lre": 15.0
+  },
+  {
+   "set": "PiDigits",
+   "kind": "univ",
+   "eng": "R",
+   "stat": "r1",
+   "lre": 13.01886347339678
+  },
+  {
+   "set": "PiDigits",
+   "kind": "univ",
+   "eng": "Python",
+   "stat": "mean",
+   "lre": 15.0
+  },
+  {
+   "set": "PiDigits",
+   "kind": "univ",
+   "eng": "Python",
+   "stat": "sd",
+   "lre": 15.0
+  },
+  {
+   "set": "PiDigits",
+   "kind": "univ",
+   "eng": "Python",
+   "stat": "r1",
+   "lre": 15.0
+  },
+  {
+   "set": "PiDigits",
+   "kind": "univ",
+   "eng": "DatAR v2026.12.02",
+   "stat": "mean",
+   "lre": 15.0
+  },
+  {
+   "set": "PiDigits",
+   "kind": "univ",
+   "eng": "DatAR v2026.12.02",
+   "stat": "sd",
+   "lre": 14.906918842789631
+  },
+  {
+   "set": "PiDigits",
+   "kind": "univ",
+   "eng": "DatAR v2026.12.02",
+   "stat": "r1",
+   "lre": null
+  },
+  {
+   "set": "Lottery",
+   "kind": "univ",
+   "eng": "DatAR",
+   "stat": "mean",
+   "lre": 15.0
+  },
+  {
+   "set": "Lottery",
+   "kind": "univ",
+   "eng": "DatAR",
+   "stat": "sd",
+   "lre": 15.0
+  },
+  {
+   "set": "Lottery",
+   "kind": "univ",
+   "eng": "DatAR",
+   "stat": "r1",
+   "lre": 14.986038175910169
+  },
+  {
+   "set": "Lottery",
+   "kind": "univ",
+   "eng": "R",
+   "stat": "mean",
+   "lre": 15.0
+  },
+  {
+   "set": "Lottery",
+   "kind": "univ",
+   "eng": "R",
+   "stat": "sd",
+   "lre": 15.0
+  },
+  {
+   "set": "Lottery",
+   "kind": "univ",
+   "eng": "R",
+   "stat": "r1",
+   "lre": 15.0
+  },
+  {
+   "set": "Lottery",
+   "kind": "univ",
+   "eng": "Python",
+   "stat": "mean",
+   "lre": 15.0
+  },
+  {
+   "set": "Lottery",
+   "kind": "univ",
+   "eng": "Python",
+   "stat": "sd",
+   "lre": 15.0
+  },
+  {
+   "set": "Lottery",
+   "kind": "univ",
+   "eng": "Python",
+   "stat": "r1",
+   "lre": 14.898888000191269
+  },
+  {
+   "set": "Lottery",
+   "kind": "univ",
+   "eng": "DatAR v2026.12.02",
+   "stat": "mean",
+   "lre": 15.0
+  },
+  {
+   "set": "Lottery",
+   "kind": "univ",
+   "eng": "DatAR v2026.12.02",
+   "stat": "sd",
+   "lre": 15.0
+  },
+  {
+   "set": "Lottery",
+   "kind": "univ",
+   "eng": "DatAR v2026.12.02",
+   "stat": "r1",
+   "lre": null
+  },
+  {
+   "set": "Lew",
+   "kind": "univ",
+   "eng": "DatAR",
+   "stat": "mean",
+   "lre": 15.0
+  },
+  {
+   "set": "Lew",
+   "kind": "univ",
+   "eng": "DatAR",
+   "stat": "sd",
+   "lre": 15.0
+  },
+  {
+   "set": "Lew",
+   "kind": "univ",
+   "eng": "DatAR",
+   "stat": "r1",
+   "lre": 14.84009912356547
+  },
+  {
+   "set": "Lew",
+   "kind": "univ",
+   "eng": "R",
+   "stat": "mean",
+   "lre": 15.0
+  },
+  {
+   "set": "Lew",
+   "kind": "univ",
+   "eng": "R",
+   "stat": "sd",
+   "lre": 15.0
+  },
+  {
+   "set": "Lew",
+   "kind": "univ",
+   "eng": "R",
+   "stat": "r1",
+   "lre": 15.0
+  },
+  {
+   "set": "Lew",
+   "kind": "univ",
+   "eng": "Python",
+   "stat": "mean",
+   "lre": 15.0
+  },
+  {
+   "set": "Lew",
+   "kind": "univ",
+   "eng": "Python",
+   "stat": "sd",
+   "lre": 15.0
+  },
+  {
+   "set": "Lew",
+   "kind": "univ",
+   "eng": "Python",
+   "stat": "r1",
+   "lre": 14.743189110557413
+  },
+  {
+   "set": "Lew",
+   "kind": "univ",
+   "eng": "DatAR v2026.12.02",
+   "stat": "mean",
+   "lre": 15.0
+  },
+  {
+   "set": "Lew",
+   "kind": "univ",
+   "eng": "DatAR v2026.12.02",
+   "stat": "sd",
+   "lre": 15.0
+  },
+  {
+   "set": "Lew",
+   "kind": "univ",
+   "eng": "DatAR v2026.12.02",
+   "stat": "r1",
+   "lre": null
+  },
+  {
+   "set": "Mavro",
+   "kind": "univ",
+   "eng": "DatAR",
+   "stat": "mean",
+   "lre": 15.0
+  },
+  {
+   "set": "Mavro",
+   "kind": "univ",
+   "eng": "DatAR",
+   "stat": "sd",
+   "lre": 13.121800790316476
+  },
+  {
+   "set": "Mavro",
+   "kind": "univ",
+   "eng": "DatAR",
+   "stat": "r1",
+   "lre": 13.747810653174374
+  },
+  {
+   "set": "Mavro",
+   "kind": "univ",
+   "eng": "R",
+   "stat": "mean",
+   "lre": 15.0
+  },
+  {
+   "set": "Mavro",
+   "kind": "univ",
+   "eng": "R",
+   "stat": "sd",
+   "lre": 13.12691449342363
+  },
+  {
+   "set": "Mavro",
+   "kind": "univ",
+   "eng": "R",
+   "stat": "r1",
+   "lre": 13.742096169649946
+  },
+  {
+   "set": "Mavro",
+   "kind": "univ",
+   "eng": "Python",
+   "stat": "mean",
+   "lre": 15.0
+  },
+  {
+   "set": "Mavro",
+   "kind": "univ",
+   "eng": "Python",
+   "stat": "sd",
+   "lre": 13.121800790316476
+  },
+  {
+   "set": "Mavro",
+   "kind": "univ",
+   "eng": "Python",
+   "stat": "r1",
+   "lre": 14.100712797766718
+  },
+  {
+   "set": "Mavro",
+   "kind": "univ",
+   "eng": "DatAR v2026.12.02",
+   "stat": "mean",
+   "lre": 15.0
+  },
+  {
+   "set": "Mavro",
+   "kind": "univ",
+   "eng": "DatAR v2026.12.02",
+   "stat": "sd",
+   "lre": 13.121800790316476
+  },
+  {
+   "set": "Mavro",
+   "kind": "univ",
+   "eng": "DatAR v2026.12.02",
+   "stat": "r1",
+   "lre": null
+  },
+  {
+   "set": "Michelso",
+   "kind": "univ",
+   "eng": "DatAR",
+   "stat": "mean",
+   "lre": 15.0
+  },
+  {
+   "set": "Michelso",
+   "kind": "univ",
+   "eng": "DatAR",
+   "stat": "sd",
+   "lre": 13.841550977783683
+  },
+  {
+   "set": "Michelso",
+   "kind": "univ",
+   "eng": "DatAR",
+   "stat": "r1",
+   "lre": 13.435132339687632
+  },
+  {
+   "set": "Michelso",
+   "kind": "univ",
+   "eng": "R",
+   "stat": "mean",
+   "lre": 15.0
+  },
+  {
+   "set": "Michelso",
+   "kind": "univ",
+   "eng": "R",
+   "stat": "sd",
+   "lre": 13.857737738876958
+  },
+  {
+   "set": "Michelso",
+   "kind": "univ",
+   "eng": "R",
+   "stat": "r1",
+   "lre": 13.427833100946133
+  },
+  {
+   "set": "Michelso",
+   "kind": "univ",
+   "eng": "Python",
+   "stat": "mean",
+   "lre": 15.0
+  },
+  {
+   "set": "Michelso",
+   "kind": "univ",
+   "eng": "Python",
+   "stat": "sd",
+   "lre": 13.84687981128875
+  },
+  {
+   "set": "Michelso",
+   "kind": "univ",
+   "eng": "Python",
+   "stat": "r1",
+   "lre": 13.435132339687632
+  },
+  {
+   "set": "Michelso",
+   "kind": "univ",
+   "eng": "DatAR v2026.12.02",
+   "stat": "mean",
+   "lre": 15.0
+  },
+  {
+   "set": "Michelso",
+   "kind": "univ",
+   "eng": "DatAR v2026.12.02",
+   "stat": "sd",
+   "lre": 13.836286737791326
+  },
+  {
+   "set": "Michelso",
+   "kind": "univ",
+   "eng": "DatAR v2026.12.02",
+   "stat": "r1",
+   "lre": null
+  },
+  {
+   "set": "NumAcc1",
+   "kind": "univ",
+   "eng": "DatAR",
+   "stat": "mean",
+   "lre": 15.0
+  },
+  {
+   "set": "NumAcc1",
+   "kind": "univ",
+   "eng": "DatAR",
+   "stat": "sd",
+   "lre": 15.0
+  },
+  {
+   "set": "NumAcc1",
+   "kind": "univ",
+   "eng": "DatAR",
+   "stat": "r1",
+   "lre": 15.0
+  },
+  {
+   "set": "NumAcc1",
+   "kind": "univ",
+   "eng": "R",
+   "stat": "mean",
+   "lre": 15.0
+  },
+  {
+   "set": "NumAcc1",
+   "kind": "univ",
+   "eng": "R",
+   "stat": "sd",
+   "lre": 15.0
+  },
+  {
+   "set": "NumAcc1",
+   "kind": "univ",
+   "eng": "R",
+   "stat": "r1",
+   "lre": 15.0
+  },
+  {
+   "set": "NumAcc1",
+   "kind": "univ",
+   "eng": "Python",
+   "stat": "mean",
+   "lre": 15.0
+  },
+  {
+   "set": "NumAcc1",
+   "kind": "univ",
+   "eng": "Python",
+   "stat": "sd",
+   "lre": 15.0
+  },
+  {
+   "set": "NumAcc1",
+   "kind": "univ",
+   "eng": "Python",
+   "stat": "r1",
+   "lre": 15.0
+  },
+  {
+   "set": "NumAcc1",
+   "kind": "univ",
+   "eng": "DatAR v2026.12.02",
+   "stat": "mean",
+   "lre": 15.0
+  },
+  {
+   "set": "NumAcc1",
+   "kind": "univ",
+   "eng": "DatAR v2026.12.02",
+   "stat": "sd",
+   "lre": 15.0
+  },
+  {
+   "set": "NumAcc1",
+   "kind": "univ",
+   "eng": "DatAR v2026.12.02",
+   "stat": "r1",
+   "lre": null
+  },
+  {
+   "set": "NumAcc2",
+   "kind": "univ",
+   "eng": "DatAR",
+   "stat": "mean",
+   "lre": 15.0
+  },
+  {
+   "set": "NumAcc2",
+   "kind": "univ",
+   "eng": "DatAR",
+   "stat": "sd",
+   "lre": 15.0
+  },
+  {
+   "set": "NumAcc2",
+   "kind": "univ",
+   "eng": "DatAR",
+   "stat": "r1",
+   "lre": 15.0
+  },
+  {
+   "set": "NumAcc2",
+   "kind": "univ",
+   "eng": "R",
+   "stat": "mean",
+   "lre": 15.0
+  },
+  {
+   "set": "NumAcc2",
+   "kind": "univ",
+   "eng": "R",
+   "stat": "sd",
+   "lre": 15.0
+  },
+  {
+   "set": "NumAcc2",
+   "kind": "univ",
+   "eng": "R",
+   "stat": "r1",
+   "lre": 14.397852757649698
+  },
+  {
+   "set": "NumAcc2",
+   "kind": "univ",
+   "eng": "Python",
+   "stat": "mean",
+   "lre": 15.0
+  },
+  {
+   "set": "NumAcc2",
+   "kind": "univ",
+   "eng": "Python",
+   "stat": "sd",
+   "lre": 15.0
+  },
+  {
+   "set": "NumAcc2",
+   "kind": "univ",
+   "eng": "Python",
+   "stat": "r1",
+   "lre": 15.0
+  },
+  {
+   "set": "NumAcc2",
+   "kind": "univ",
+   "eng": "DatAR v2026.12.02",
+   "stat": "mean",
+   "lre": 14.033771016238628
+  },
+  {
+   "set": "NumAcc2",
+   "kind": "univ",
+   "eng": "DatAR v2026.12.02",
+   "stat": "sd",
+   "lre": 14.60240725207964
+  },
+  {
+   "set": "NumAcc2",
+   "kind": "univ",
+   "eng": "DatAR v2026.12.02",
+   "stat": "r1",
+   "lre": null
+  },
+  {
+   "set": "NumAcc3",
+   "kind": "univ",
+   "eng": "DatAR",
+   "stat": "mean",
+   "lre": 15.0
+  },
+  {
+   "set": "NumAcc3",
+   "kind": "univ",
+   "eng": "DatAR",
+   "stat": "sd",
+   "lre": 9.456868671220972
+  },
+  {
+   "set": "NumAcc3",
+   "kind": "univ",
+   "eng": "DatAR",
+   "stat": "r1",
+   "lre": 15.0
+  },
+  {
+   "set": "NumAcc3",
+   "kind": "univ",
+   "eng": "R",
+   "stat": "mean",
+   "lre": 15.0
+  },
+  {
+   "set": "NumAcc3",
+   "kind": "univ",
+   "eng": "R",
+   "stat": "sd",
+   "lre": 9.456863666628468
+  },
+  {
+   "set": "NumAcc3",
+   "kind": "univ",
+   "eng": "R",
+   "stat": "r1",
+   "lre": 14.300942744641642
+  },
+  {
+   "set": "NumAcc3",
+   "kind": "univ",
+   "eng": "Python",
+   "stat": "mean",
+   "lre": 15.0
+  },
+  {
+   "set": "NumAcc3",
+   "kind": "univ",
+   "eng": "Python",
+   "stat": "sd",
+   "lre": 9.456868498647856
+  },
+  {
+   "set": "NumAcc3",
+   "kind": "univ",
+   "eng": "Python",
+   "stat": "r1",
+   "lre": 11.933462579734957
+  },
+  {
+   "set": "NumAcc3",
+   "kind": "univ",
+   "eng": "DatAR v2026.12.02",
+   "stat": "mean",
+   "lre": 15.0
+  },
+  {
+   "set": "NumAcc3",
+   "kind": "univ",
+   "eng": "DatAR v2026.12.02",
+   "stat": "sd",
+   "lre": 9.456863321486285
+  },
+  {
+   "set": "NumAcc3",
+   "kind": "univ",
+   "eng": "DatAR v2026.12.02",
+   "stat": "r1",
+   "lre": null
+  },
+  {
+   "set": "NumAcc4",
+   "kind": "univ",
+   "eng": "DatAR",
+   "stat": "mean",
+   "lre": 15.0
+  },
+  {
+   "set": "NumAcc4",
+   "kind": "univ",
+   "eng": "DatAR",
+   "stat": "sd",
+   "lre": 8.25274862385012
+  },
+  {
+   "set": "NumAcc4",
+   "kind": "univ",
+   "eng": "DatAR",
+   "stat": "r1",
+   "lre": 15.0
+  },
+  {
+   "set": "NumAcc4",
+   "kind": "univ",
+   "eng": "R",
+   "stat": "mean",
+   "lre": 15.0
+  },
+  {
+   "set": "NumAcc4",
+   "kind": "univ",
+   "eng": "R",
+   "stat": "sd",
+   "lre": 8.252748267918198
+  },
+  {
+   "set": "NumAcc4",
+   "kind": "univ",
+   "eng": "R",
+   "stat": "r1",
+   "lre": 14.522791494257998
+  },
+  {
+   "set": "NumAcc4",
+   "kind": "univ",
+   "eng": "Python",
+   "stat": "mean",
+   "lre": 15.0
+  },
+  {
+   "set": "NumAcc4",
+   "kind": "univ",
+   "eng": "Python",
+   "stat": "sd",
+   "lre": 8.25274862385012
+  },
+  {
+   "set": "NumAcc4",
+   "kind": "univ",
+   "eng": "Python",
+   "stat": "r1",
+   "lre": 10.729440953886588
+  },
+  {
+   "set": "NumAcc4",
+   "kind": "univ",
+   "eng": "DatAR v2026.12.02",
+   "stat": "mean",
+   "lre": 14.005594013340556
+  },
+  {
+   "set": "NumAcc4",
+   "kind": "univ",
+   "eng": "DatAR v2026.12.02",
+   "stat": "sd",
+   "lre": 8.252711781050976
+  },
+  {
+   "set": "NumAcc4",
+   "kind": "univ",
+   "eng": "DatAR v2026.12.02",
+   "stat": "r1",
+   "lre": null
+  },
+  {
+   "set": "Norris",
+   "kind": "lls",
+   "eng": "DatAR",
+   "stat": "beta",
+   "lre": 12.413193389604855
+  },
+  {
+   "set": "Norris",
+   "kind": "lls",
+   "eng": "DatAR",
+   "stat": "se",
+   "lre": 13.823296207612302
+  },
+  {
+   "set": "Norris",
+   "kind": "lls",
+   "eng": "DatAR",
+   "stat": "resid_sd",
+   "lre": 13.901433115234584
+  },
+  {
+   "set": "Norris",
+   "kind": "lls",
+   "eng": "DatAR",
+   "stat": "r2",
+   "lre": 15.0
+  },
+  {
+   "set": "Norris",
+   "kind": "lls",
+   "eng": "DatAR",
+   "stat": "F",
+   "lre": 13.57031046621519
+  },
+  {
+   "set": "Norris",
+   "kind": "lls",
+   "eng": "R",
+   "stat": "beta",
+   "lre": 12.474426991843579
+  },
+  {
+   "set": "Norris",
+   "kind": "lls",
+   "eng": "R",
+   "stat": "se",
+   "lre": 14.066334256298596
+  },
+  {
+   "set": "Norris",
+   "kind": "lls",
+   "eng": "R",
+   "stat": "resid_sd",
+   "lre": 14.169039355411615
+  },
+  {
+   "set": "Norris",
+   "kind": "lls",
+   "eng": "R",
+   "stat": "r2",
+   "lre": 15.0
+  },
+  {
+   "set": "Norris",
+   "kind": "lls",
+   "eng": "R",
+   "stat": "F",
+   "lre": 13.77943838435818
+  },
+  {
+   "set": "Norris",
+   "kind": "lls",
+   "eng": "Python",
+   "stat": "beta",
+   "lre": 12.413193389604855
+  },
+  {
+   "set": "Norris",
+   "kind": "lls",
+   "eng": "Python",
+   "stat": "se",
+   "lre": 13.774447640074486
+  },
+  {
+   "set": "Norris",
+   "kind": "lls",
+   "eng": "Python",
+   "stat": "resid_sd",
+   "lre": 13.829551107928458
+  },
+  {
+   "set": "Norris",
+   "kind": "lls",
+   "eng": "Python",
+   "stat": "r2",
+   "lre": 15.0
+  },
+  {
+   "set": "Norris",
+   "kind": "lls",
+   "eng": "Python",
+   "stat": "F",
+   "lre": 13.501392295614888
+  },
+  {
+   "set": "Norris",
+   "kind": "lls",
+   "eng": "DatAR v2026.12.02",
+   "stat": "beta",
+   "lre": 12.413193389604855
+  },
+  {
+   "set": "Norris",
+   "kind": "lls",
+   "eng": "DatAR v2026.12.02",
+   "stat": "se",
+   "lre": 13.756349417981689
+  },
+  {
+   "set": "Norris",
+   "kind": "lls",
+   "eng": "DatAR v2026.12.02",
+   "stat": "resid_sd",
+   "lre": 13.833247253488421
+  },
+  {
+   "set": "Norris",
+   "kind": "lls",
+   "eng": "DatAR v2026.12.02",
+   "stat": "r2",
+   "lre": 15.0
+  },
+  {
+   "set": "Norris",
+   "kind": "lls",
+   "eng": "DatAR v2026.12.02",
+   "stat": "F",
+   "lre": 13.501392295614888
+  },
+  {
+   "set": "Pontius",
+   "kind": "lls",
+   "eng": "DatAR",
+   "stat": "beta",
+   "lre": 12.345491738693907
+  },
+  {
+   "set": "Pontius",
+   "kind": "lls",
+   "eng": "DatAR",
+   "stat": "se",
+   "lre": 13.683672598844336
+  },
+  {
+   "set": "Pontius",
+   "kind": "lls",
+   "eng": "DatAR",
+   "stat": "resid_sd",
+   "lre": 13.726790946889365
+  },
+  {
+   "set": "Pontius",
+   "kind": "lls",
+   "eng": "DatAR",
+   "stat": "r2",
+   "lre": 15.0
+  },
+  {
+   "set": "Pontius",
+   "kind": "lls",
+   "eng": "DatAR",
+   "stat": "F",
+   "lre": 13.36394536667051
+  },
+  {
+   "set": "Pontius",
+   "kind": "lls",
+   "eng": "R",
+   "stat": "beta",
+   "lre": 12.655283015264997
+  },
+  {
+   "set": "Pontius",
+   "kind": "lls",
+   "eng": "R",
+   "stat": "se",
+   "lre": 13.18142546349501
+  },
+  {
+   "set": "Pontius",
+   "kind": "lls",
+   "eng": "R",
+   "stat": "resid_sd",
+   "lre": 13.197838053896835
+  },
+  {
+   "set": "Pontius",
+   "kind": "lls",
+   "eng": "R",
+   "stat": "r2",
+   "lre": 15.0
+  },
+  {
+   "set": "Pontius",
+   "kind": "lls",
+   "eng": "R",
+   "stat": "F",
+   "lre": 12.869935685844217
+  },
+  {
+   "set": "Pontius",
+   "kind": "lls",
+   "eng": "Python",
+   "stat": "beta",
+   "lre": 6.31711224850724
+  },
+  {
+   "set": "Pontius",
+   "kind": "lls",
+   "eng": "Python",
+   "stat": "se",
+   "lre": 9.240774652745685
+  },
+  {
+   "set": "Pontius",
+   "kind": "lls",
+   "eng": "Python",
+   "stat": "resid_sd",
+   "lre": 11.770852634897492
+  },
+  {
+   "set": "Pontius",
+   "kind": "lls",
+   "eng": "Python",
+   "stat": "r2",
+   "lre": 15.0
+  },
+  {
+   "set": "Pontius",
+   "kind": "lls",
+   "eng": "Python",
+   "stat": "F",
+   "lre": 11.469065426750007
+  },
+  {
+   "set": "Pontius",
+   "kind": "lls",
+   "eng": "DatAR v2026.12.02",
+   "stat": "beta",
+   "lre": 10.944096114889701
+  },
+  {
+   "set": "Pontius",
+   "kind": "lls",
+   "eng": "DatAR v2026.12.02",
+   "stat": "se",
+   "lre": 13.27314671129414
+  },
+  {
+   "set": "Pontius",
+   "kind": "lls",
+   "eng": "DatAR v2026.12.02",
+   "stat": "resid_sd",
+   "lre": 13.409257275294259
+  },
+  {
+   "set": "Pontius",
+   "kind": "lls",
+   "eng": "DatAR v2026.12.02",
+   "stat": "r2",
+   "lre": 15.0
+  },
+  {
+   "set": "Pontius",
+   "kind": "lls",
+   "eng": "DatAR v2026.12.02",
+   "stat": "F",
+   "lre": 13.077694303038118
+  },
+  {
+   "set": "NoInt1",
+   "kind": "lls",
+   "eng": "DatAR",
+   "stat": "beta",
+   "lre": 14.715175620588305
+  },
+  {
+   "set": "NoInt1",
+   "kind": "lls",
+   "eng": "DatAR",
+   "stat": "se",
+   "lre": 15.0
+  },
+  {
+   "set": "NoInt1",
+   "kind": "lls",
+   "eng": "DatAR",
+   "stat": "resid_sd",
+   "lre": 15.0
+  },
+  {
+   "set": "NoInt1",
+   "kind": "lls",
+   "eng": "DatAR",
+   "stat": "r2",
+   "lre": 15.0
+  },
+  {
+   "set": "NoInt1",
+   "kind": "lls",
+   "eng": "DatAR",
+   "stat": "F",
+   "lre": 15.0
+  },
+  {
+   "set": "NoInt1",
+   "kind": "lls",
+   "eng": "R",
+   "stat": "beta",
+   "lre": 15.0
+  },
+  {
+   "set": "NoInt1",
+   "kind": "lls",
+   "eng": "R",
+   "stat": "se",
+   "lre": 14.215586375959484
+  },
+  {
+   "set": "NoInt1",
+   "kind": "lls",
+   "eng": "R",
+   "stat": "resid_sd",
+   "lre": 14.562474773300842
+  },
+  {
+   "set": "NoInt1",
+   "kind": "lls",
+   "eng": "R",
+   "stat": "r2",
+   "lre": 15.0
+  },
+  {
+   "set": "NoInt1",
+   "kind": "lls",
+   "eng": "R",
+   "stat": "F",
+   "lre": 14.197094593035137
+  },
+  {
+   "set": "NoInt1",
+   "kind": "lls",
+   "eng": "Python",
+   "stat": "beta",
+   "lre": 14.715175620588305
+  },
+  {
+   "set": "NoInt1",
+   "kind": "lls",
+   "eng": "Python",
+   "stat": "se",
+   "lre": 15.0
+  },
+  {
+   "set": "NoInt1",
+   "kind": "lls",
+   "eng": "Python",
+   "stat": "resid_sd",
+   "lre": 15.0
+  },
+  {
+   "set": "NoInt1",
+   "kind": "lls",
+   "eng": "Python",
+   "stat": "r2",
+   "lre": 15.0
+  },
+  {
+   "set": "NoInt1",
+   "kind": "lls",
+   "eng": "Python",
+   "stat": "F",
+   "lre": 15.0
+  },
+  {
+   "set": "NoInt1",
+   "kind": "lls",
+   "eng": "DatAR v2026.12.02",
+   "stat": "beta",
+   "lre": 14.715175620588305
+  },
+  {
+   "set": "NoInt1",
+   "kind": "lls",
+   "eng": "DatAR v2026.12.02",
+   "stat": "se",
+   "lre": 15.0
+  },
+  {
+   "set": "NoInt1",
+   "kind": "lls",
+   "eng": "DatAR v2026.12.02",
+   "stat": "resid_sd",
+   "lre": 15.0
+  },
+  {
+   "set": "NoInt1",
+   "kind": "lls",
+   "eng": "DatAR v2026.12.02",
+   "stat": "r2",
+   "lre": 0.0
+  },
+  {
+   "set": "NoInt1",
+   "kind": "lls",
+   "eng": "DatAR v2026.12.02",
+   "stat": "F",
+   "lre": null
+  },
+  {
+   "set": "NoInt2",
+   "kind": "lls",
+   "eng": "DatAR",
+   "stat": "beta",
+   "lre": 15.0
+  },
+  {
+   "set": "NoInt2",
+   "kind": "lls",
+   "eng": "DatAR",
+   "stat": "se",
+   "lre": 15.0
+  },
+  {
+   "set": "NoInt2",
+   "kind": "lls",
+   "eng": "DatAR",
+   "stat": "resid_sd",
+   "lre": 15.0
+  },
+  {
+   "set": "NoInt2",
+   "kind": "lls",
+   "eng": "DatAR",
+   "stat": "r2",
+   "lre": 15.0
+  },
+  {
+   "set": "NoInt2",
+   "kind": "lls",
+   "eng": "DatAR",
+   "stat": "F",
+   "lre": 14.720506564157635
+  },
+  {
+   "set": "NoInt2",
+   "kind": "lls",
+   "eng": "R",
+   "stat": "beta",
+   "lre": 15.0
+  },
+  {
+   "set": "NoInt2",
+   "kind": "lls",
+   "eng": "R",
+   "stat": "se",
+   "lre": 15.0
+  },
+  {
+   "set": "NoInt2",
+   "kind": "lls",
+   "eng": "R",
+   "stat": "resid_sd",
+   "lre": 15.0
+  },
+  {
+   "set": "NoInt2",
+   "kind": "lls",
+   "eng": "R",
+   "stat": "r2",
+   "lre": 15.0
+  },
+  {
+   "set": "NoInt2",
+   "kind": "lls",
+   "eng": "R",
+   "stat": "F",
+   "lre": 14.942355313773993
+  },
+  {
+   "set": "NoInt2",
+   "kind": "lls",
+   "eng": "Python",
+   "stat": "beta",
+   "lre": 15.0
+  },
+  {
+   "set": "NoInt2",
+   "kind": "lls",
+   "eng": "Python",
+   "stat": "se",
+   "lre": 14.879723690217471
+  },
+  {
+   "set": "NoInt2",
+   "kind": "lls",
+   "eng": "Python",
+   "stat": "resid_sd",
+   "lre": 15.0
+  },
+  {
+   "set": "NoInt2",
+   "kind": "lls",
+   "eng": "Python",
+   "stat": "r2",
+   "lre": 15.0
+  },
+  {
+   "set": "NoInt2",
+   "kind": "lls",
+   "eng": "Python",
+   "stat": "F",
+   "lre": 15.0
+  },
+  {
+   "set": "NoInt2",
+   "kind": "lls",
+   "eng": "DatAR v2026.12.02",
+   "stat": "beta",
+   "lre": 15.0
+  },
+  {
+   "set": "NoInt2",
+   "kind": "lls",
+   "eng": "DatAR v2026.12.02",
+   "stat": "se",
+   "lre": 15.0
+  },
+  {
+   "set": "NoInt2",
+   "kind": "lls",
+   "eng": "DatAR v2026.12.02",
+   "stat": "resid_sd",
+   "lre": 15.0
+  },
+  {
+   "set": "NoInt2",
+   "kind": "lls",
+   "eng": "DatAR v2026.12.02",
+   "stat": "r2",
+   "lre": 0.3924013846260134
+  },
+  {
+   "set": "NoInt2",
+   "kind": "lls",
+   "eng": "DatAR v2026.12.02",
+   "stat": "F",
+   "lre": null
+  },
+  {
+   "set": "Filip",
+   "kind": "lls",
+   "eng": "DatAR",
+   "stat": "beta",
+   "lre": 7.395995262690394
+  },
+  {
+   "set": "Filip",
+   "kind": "lls",
+   "eng": "DatAR",
+   "stat": "se",
+   "lre": 6.972272453096739
+  },
+  {
+   "set": "Filip",
+   "kind": "lls",
+   "eng": "DatAR",
+   "stat": "resid_sd",
+   "lre": 8.422048848980376
+  },
+  {
+   "set": "Filip",
+   "kind": "lls",
+   "eng": "DatAR",
+   "stat": "r2",
+   "lre": 10.604707485403294
+  },
+  {
+   "set": "Filip",
+   "kind": "lls",
+   "eng": "DatAR",
+   "stat": "F",
+   "lre": 8.119595164987018
+  },
+  {
+   "set": "Filip",
+   "kind": "lls",
+   "eng": "R",
+   "stat": "beta",
+   "lre": null
+  },
+  {
+   "set": "Filip",
+   "kind": "lls",
+   "eng": "R",
+   "stat": "se",
+   "lre": null
+  },
+  {
+   "set": "Filip",
+   "kind": "lls",
+   "eng": "R",
+   "stat": "resid_sd",
+   "lre": 0.9015357909529629
+  },
+  {
+   "set": "Filip",
+   "kind": "lls",
+   "eng": "R",
+   "stat": "r2",
+   "lre": 3.029643942802756
+  },
+  {
+   "set": "Filip",
+   "kind": "lls",
+   "eng": "R",
+   "stat": "F",
+   "lre": 0.9079696233279139
+  },
+  {
+   "set": "Filip",
+   "kind": "lls",
+   "eng": "Python",
+   "stat": "beta",
+   "lre": 0.0
+  },
+  {
+   "set": "Filip",
+   "kind": "lls",
+   "eng": "Python",
+   "stat": "se",
+   "lre": 0.005139289577571845
+  },
+  {
+   "set": "Filip",
+   "kind": "lls",
+   "eng": "Python",
+   "stat": "resid_sd",
+   "lre": 0.8181532577174533
+  },
+  {
+   "set": "Filip",
+   "kind": "lls",
+   "eng": "Python",
+   "stat": "r2",
+   "lre": 2.944862916557428
+  },
+  {
+   "set": "Filip",
+   "kind": "lls",
+   "eng": "Python",
+   "stat": "F",
+   "lre": 0.7859321047193721
+  },
+  {
+   "set": "Filip",
+   "kind": "lls",
+   "eng": "DatAR v2026.12.02",
+   "stat": "beta",
+   "lre": 0.0
+  },
+  {
+   "set": "Filip",
+   "kind": "lls",
+   "eng": "DatAR v2026.12.02",
+   "stat": "se",
+   "lre": null
+  },
+  {
+   "set": "Filip",
+   "kind": "lls",
+   "eng": "DatAR v2026.12.02",
+   "stat": "resid_sd",
+   "lre": 0.8034450495991396
+  },
+  {
+   "set": "Filip",
+   "kind": "lls",
+   "eng": "DatAR v2026.12.02",
+   "stat": "r2",
+   "lre": 2.9532328005203947
+  },
+  {
+   "set": "Filip",
+   "kind": "lls",
+   "eng": "DatAR v2026.12.02",
+   "stat": "F",
+   "lre": 0.5949682548680738
+  },
+  {
+   "set": "Longley",
+   "kind": "lls",
+   "eng": "DatAR",
+   "stat": "beta",
+   "lre": 13.562860762994024
+  },
+  {
+   "set": "Longley",
+   "kind": "lls",
+   "eng": "DatAR",
+   "stat": "se",
+   "lre": 12.228057850156882
+  },
+  {
+   "set": "Longley",
+   "kind": "lls",
+   "eng": "DatAR",
+   "stat": "resid_sd",
+   "lre": 12.229449946203633
+  },
+  {
+   "set": "Longley",
+   "kind": "lls",
+   "eng": "DatAR",
+   "stat": "r2",
+   "lre": 14.236618531409457
+  },
+  {
+   "set": "Longley",
+   "kind": "lls",
+   "eng": "DatAR",
+   "stat": "F",
+   "lre": 11.92630516119942
+  },
+  {
+   "set": "Longley",
+   "kind": "lls",
+   "eng": "R",
+   "stat": "beta",
+   "lre": 12.97362395690586
+  },
+  {
+   "set": "Longley",
+   "kind": "lls",
+   "eng": "R",
+   "stat": "se",
+   "lre": 14.053566346885338
+  },
+  {
+   "set": "Longley",
+   "kind": "lls",
+   "eng": "R",
+   "stat": "resid_sd",
+   "lre": 14.185343767449549
+  },
+  {
+   "set": "Longley",
+   "kind": "lls",
+   "eng": "R",
+   "stat": "r2",
+   "lre": 15.0
+  },
+  {
+   "set": "Longley",
+   "kind": "lls",
+   "eng": "R",
+   "stat": "F",
+   "lre": 14.039933236191573
+  },
+  {
+   "set": "Longley",
+   "kind": "lls",
+   "eng": "Python",
+   "stat": "beta",
+   "lre": 10.827888595690554
+  },
+  {
+   "set": "Longley",
+   "kind": "lls",
+   "eng": "Python",
+   "stat": "se",
+   "lre": 11.975234647281457
+  },
+  {
+   "set": "Longley",
+   "kind": "lls",
+   "eng": "Python",
+   "stat": "resid_sd",
+   "lre": 12.731152473376126
+  },
+  {
+   "set": "Longley",
+   "kind": "lls",
+   "eng": "Python",
+   "stat": "r2",
+   "lre": 14.873440628996631
+  },
+  {
+   "set": "Longley",
+   "kind": "lls",
+   "eng": "Python",
+   "stat": "F",
+   "lre": 12.428350194472543
+  },
+  {
+   "set": "Longley",
+   "kind": "lls",
+   "eng": "DatAR v2026.12.02",
+   "stat": "beta",
+   "lre": 7.3150705087118375
+  },
+  {
+   "set": "Longley",
+   "kind": "lls",
+   "eng": "DatAR v2026.12.02",
+   "stat": "se",
+   "lre": 8.51636002699721
+  },
+  {
+   "set": "Longley",
+   "kind": "lls",
+   "eng": "DatAR v2026.12.02",
+   "stat": "resid_sd",
+   "lre": 12.439599972682203
+  },
+  {
+   "set": "Longley",
+   "kind": "lls",
+   "eng": "DatAR v2026.12.02",
+   "stat": "r2",
+   "lre": 14.434107935166368
+  },
+  {
+   "set": "Longley",
+   "kind": "lls",
+   "eng": "DatAR v2026.12.02",
+   "stat": "F",
+   "lre": 12.136536074025745
+  },
+  {
+   "set": "Wampler1",
+   "kind": "lls",
+   "eng": "DatAR",
+   "stat": "beta",
+   "lre": 9.561063000036931
+  },
+  {
+   "set": "Wampler1",
+   "kind": "lls",
+   "eng": "DatAR",
+   "stat": "se",
+   "lre": 9.917791278804716
+  },
+  {
+   "set": "Wampler1",
+   "kind": "lls",
+   "eng": "DatAR",
+   "stat": "resid_sd",
+   "lre": 9.91841770174388
+  },
+  {
+   "set": "Wampler1",
+   "kind": "lls",
+   "eng": "DatAR",
+   "stat": "r2",
+   "lre": 15.0
+  },
+  {
+   "set": "Wampler1",
+   "kind": "lls",
+   "eng": "DatAR",
+   "stat": "F",
+   "lre": null
+  },
+  {
+   "set": "Wampler1",
+   "kind": "lls",
+   "eng": "R",
+   "stat": "beta",
+   "lre": 9.832062622542693
+  },
+  {
+   "set": "Wampler1",
+   "kind": "lls",
+   "eng": "R",
+   "stat": "se",
+   "lre": 9.985476080861135
+  },
+  {
+   "set": "Wampler1",
+   "kind": "lls",
+   "eng": "R",
+   "stat": "resid_sd",
+   "lre": 9.986102503800298
+  },
+  {
+   "set": "Wampler1",
+   "kind": "lls",
+   "eng": "R",
+   "stat": "r2",
+   "lre": 15.0
+  },
+  {
+   "set": "Wampler1",
+   "kind": "lls",
+   "eng": "R",
+   "stat": "F",
+   "lre": null
+  },
+  {
+   "set": "Wampler1",
+   "kind": "lls",
+   "eng": "Python",
+   "stat": "beta",
+   "lre": 9.687759977857057
+  },
+  {
+   "set": "Wampler1",
+   "kind": "lls",
+   "eng": "Python",
+   "stat": "se",
+   "lre": 8.58490575856881
+  },
+  {
+   "set": "Wampler1",
+   "kind": "lls",
+   "eng": "Python",
+   "stat": "resid_sd",
+   "lre": 8.585532181517864
+  },
+  {
+   "set": "Wampler1",
+   "kind": "lls",
+   "eng": "Python",
+   "stat": "r2",
+   "lre": 15.0
+  },
+  {
+   "set": "Wampler1",
+   "kind": "lls",
+   "eng": "Python",
+   "stat": "F",
+   "lre": null
+  },
+  {
+   "set": "Wampler1",
+   "kind": "lls",
+   "eng": "DatAR v2026.12.02",
+   "stat": "beta",
+   "lre": 6.6507451806503735
+  },
+  {
+   "set": "Wampler1",
+   "kind": "lls",
+   "eng": "DatAR v2026.12.02",
+   "stat": "se",
+   "lre": 7.186710577789149
+  },
+  {
+   "set": "Wampler1",
+   "kind": "lls",
+   "eng": "DatAR v2026.12.02",
+   "stat": "resid_sd",
+   "lre": 7.187337000746146
+  },
+  {
+   "set": "Wampler1",
+   "kind": "lls",
+   "eng": "DatAR v2026.12.02",
+   "stat": "r2",
+   "lre": 15.0
+  },
+  {
+   "set": "Wampler1",
+   "kind": "lls",
+   "eng": "DatAR v2026.12.02",
+   "stat": "F",
+   "lre": null
+  },
+  {
+   "set": "Wampler2",
+   "kind": "lls",
+   "eng": "DatAR",
+   "stat": "beta",
+   "lre": 12.740615712536558
+  },
+  {
+   "set": "Wampler2",
+   "kind": "lls",
+   "eng": "DatAR",
+   "stat": "se",
+   "lre": 14.55269050258744
+  },
+  {
+   "set": "Wampler2",
+   "kind": "lls",
+   "eng": "DatAR",
+   "stat": "resid_sd",
+   "lre": 14.553316925526607
+  },
+  {
+   "set": "Wampler2",
+   "kind": "lls",
+   "eng": "DatAR",
+   "stat": "r2",
+   "lre": 15.0
+  },
+  {
+   "set": "Wampler2",
+   "kind": "lls",
+   "eng": "DatAR",
+   "stat": "F",
+   "lre": null
+  },
+  {
+   "set": "Wampler2",
+   "kind": "lls",
+   "eng": "R",
+   "stat": "beta",
+   "lre": 13.552328387736322
+  },
+  {
+   "set": "Wampler2",
+   "kind": "lls",
+   "eng": "R",
+   "stat": "se",
+   "lre": 14.724931500138528
+  },
+  {
+   "set": "Wampler2",
+   "kind": "lls",
+   "eng": "R",
+   "stat": "resid_sd",
+   "lre": 14.725557923077693
+  },
+  {
+   "set": "Wampler2",
+   "kind": "lls",
+   "eng": "R",
+   "stat": "r2",
+   "lre": 15.0
+  },
+  {
+   "set": "Wampler2",
+   "kind": "lls",
+   "eng": "R",
+   "stat": "F",
+   "lre": null
+  },
+  {
+   "set": "Wampler2",
+   "kind": "lls",
+   "eng": "Python",
+   "stat": "beta",
+   "lre": 10.63985903634622
+  },
+  {
+   "set": "Wampler2",
+   "kind": "lls",
+   "eng": "Python",
+   "stat": "se",
+   "lre": 10.29157769307945
+  },
+  {
+   "set": "Wampler2",
+   "kind": "lls",
+   "eng": "Python",
+   "stat": "resid_sd",
+   "lre": 10.292204116028504
+  },
+  {
+   "set": "Wampler2",
+   "kind": "lls",
+   "eng": "Python",
+   "stat": "r2",
+   "lre": 15.0
+  },
+  {
+   "set": "Wampler2",
+   "kind": "lls",
+   "eng": "Python",
+   "stat": "F",
+   "lre": null
+  },
+  {
+   "set": "Wampler2",
+   "kind": "lls",
+   "eng": "DatAR v2026.12.02",
+   "stat": "beta",
+   "lre": 9.538403190050635
+  },
+  {
+   "set": "Wampler2",
+   "kind": "lls",
+   "eng": "DatAR v2026.12.02",
+   "stat": "se",
+   "lre": 11.758361045321665
+  },
+  {
+   "set": "Wampler2",
+   "kind": "lls",
+   "eng": "DatAR v2026.12.02",
+   "stat": "resid_sd",
+   "lre": 11.758987468278663
+  },
+  {
+   "set": "Wampler2",
+   "kind": "lls",
+   "eng": "DatAR v2026.12.02",
+   "stat": "r2",
+   "lre": 15.0
+  },
+  {
+   "set": "Wampler2",
+   "kind": "lls",
+   "eng": "DatAR v2026.12.02",
+   "stat": "F",
+   "lre": null
+  },
+  {
+   "set": "Wampler3",
+   "kind": "lls",
+   "eng": "DatAR",
+   "stat": "beta",
+   "lre": 10.436740941515557
+  },
+  {
+   "set": "Wampler3",
+   "kind": "lls",
+   "eng": "DatAR",
+   "stat": "se",
+   "lre": 12.315681903872667
+  },
+  {
+   "set": "Wampler3",
+   "kind": "lls",
+   "eng": "DatAR",
+   "stat": "resid_sd",
+   "lre": 14.113108520771224
+  },
+  {
+   "set": "Wampler3",
+   "kind": "lls",
+   "eng": "DatAR",
+   "stat": "r2",
+   "lre": 15.0
+  },
+  {
+   "set": "Wampler3",
+   "kind": "lls",
+   "eng": "DatAR",
+   "stat": "F",
+   "lre": 13.882817342468913
+  },
+  {
+   "set": "Wampler3",
+   "kind": "lls",
+   "eng": "R",
+   "stat": "beta",
+   "lre": 9.321172220948052
+  },
+  {
+   "set": "Wampler3",
+   "kind": "lls",
+   "eng": "R",
+   "stat": "se",
+   "lre": 13.595221003832512
+  },
+  {
+   "set": "Wampler3",
+   "kind": "lls",
+   "eng": "R",
+   "stat": "resid_sd",
+   "lre": 15.0
+  },
+  {
+   "set": "Wampler3",
+   "kind": "lls",
+   "eng": "R",
+   "stat": "r2",
+   "lre": 15.0
+  },
+  {
+   "set": "Wampler3",
+   "kind": "lls",
+   "eng": "R",
+   "stat": "F",
+   "lre": 14.809388425310381
+  },
+  {
+   "set": "Wampler3",
+   "kind": "lls",
+   "eng": "Python",
+   "stat": "beta",
+   "lre": 9.412710243063739
+  },
+  {
+   "set": "Wampler3",
+   "kind": "lls",
+   "eng": "Python",
+   "stat": "se",
+   "lre": 10.062999633037222
+  },
+  {
+   "set": "Wampler3",
+   "kind": "lls",
+   "eng": "Python",
+   "stat": "resid_sd",
+   "lre": 15.0
+  },
+  {
+   "set": "Wampler3",
+   "kind": "lls",
+   "eng": "Python",
+   "stat": "r2",
+   "lre": 15.0
+  },
+  {
+   "set": "Wampler3",
+   "kind": "lls",
+   "eng": "Python",
+   "stat": "F",
+   "lre": 14.64968758244287
+  },
+  {
+   "set": "Wampler3",
+   "kind": "lls",
+   "eng": "DatAR v2026.12.02",
+   "stat": "beta",
+   "lre": 6.6507451806503735
+  },
+  {
+   "set": "Wampler3",
+   "kind": "lls",
+   "eng": "DatAR v2026.12.02",
+   "stat": "se",
+   "lre": 10.276091858403369
+  },
+  {
+   "set": "Wampler3",
+   "kind": "lls",
+   "eng": "DatAR v2026.12.02",
+   "stat": "resid_sd",
+   "lre": 13.966980485092986
+  },
+  {
+   "set": "Wampler3",
+   "kind": "lls",
+   "eng": "DatAR v2026.12.02",
+   "stat": "r2",
+   "lre": 15.0
+  },
+  {
+   "set": "Wampler3",
+   "kind": "lls",
+   "eng": "DatAR v2026.12.02",
+   "stat": "F",
+   "lre": 13.714412912079524
+  },
+  {
+   "set": "Wampler4",
+   "kind": "lls",
+   "eng": "DatAR",
+   "stat": "beta",
+   "lre": 7.917001553567579
+  },
+  {
+   "set": "Wampler4",
+   "kind": "lls",
+   "eng": "DatAR",
+   "stat": "se",
+   "lre": 12.321429373549986
+  },
+  {
+   "set": "Wampler4",
+   "kind": "lls",
+   "eng": "DatAR",
+   "stat": "resid_sd",
+   "lre": 14.867595852957074
+  },
+  {
+   "set": "Wampler4",
+   "kind": "lls",
+   "eng": "DatAR",
+   "stat": "r2",
+   "lre": 15.0
+  },
+  {
+   "set": "Wampler4",
+   "kind": "lls",
+   "eng": "DatAR",
+   "stat": "F",
+   "lre": 15.0
+  },
+  {
+   "set": "Wampler4",
+   "kind": "lls",
+   "eng": "R",
+   "stat": "beta",
+   "lre": 7.472953437954653
+  },
+  {
+   "set": "Wampler4",
+   "kind": "lls",
+   "eng": "R",
+   "stat": "se",
+   "lre": 13.59574774068532
+  },
+  {
+   "set": "Wampler4",
+   "kind": "lls",
+   "eng": "R",
+   "stat": "resid_sd",
+   "lre": 15.0
+  },
+  {
+   "set": "Wampler4",
+   "kind": "lls",
+   "eng": "R",
+   "stat": "r2",
+   "lre": 15.0
+  },
+  {
+   "set": "Wampler4",
+   "kind": "lls",
+   "eng": "R",
+   "stat": "F",
+   "lre": 14.831922838367204
+  },
+  {
+   "set": "Wampler4",
+   "kind": "lls",
+   "eng": "Python",
+   "stat": "beta",
+   "lre": 7.601909214756869
+  },
+  {
+   "set": "Wampler4",
+   "kind": "lls",
+   "eng": "Python",
+   "stat": "se",
+   "lre": 10.063005361560002
+  },
+  {
+   "set": "Wampler4",
+   "kind": "lls",
+   "eng": "Python",
+   "stat": "resid_sd",
+   "lre": 14.908988538115299
+  },
+  {
+   "set": "Wampler4",
+   "kind": "lls",
+   "eng": "Python",
+   "stat": "r2",
+   "lre": 15.0
+  },
+  {
+   "set": "Wampler4",
+   "kind": "lls",
+   "eng": "Python",
+   "stat": "F",
+   "lre": 15.0
+  },
+  {
+   "set": "Wampler4",
+   "kind": "lls",
+   "eng": "DatAR v2026.12.02",
+   "stat": "beta",
+   "lre": 6.6507451806503735
+  },
+  {
+   "set": "Wampler4",
+   "kind": "lls",
+   "eng": "DatAR v2026.12.02",
+   "stat": "se",
+   "lre": 10.276017670933367
+  },
+  {
+   "set": "Wampler4",
+   "kind": "lls",
+   "eng": "DatAR v2026.12.02",
+   "stat": "resid_sd",
+   "lre": 14.76286050243706
+  },
+  {
+   "set": "Wampler4",
+   "kind": "lls",
+   "eng": "DatAR v2026.12.02",
+   "stat": "r2",
+   "lre": 15.0
+  },
+  {
+   "set": "Wampler4",
+   "kind": "lls",
+   "eng": "DatAR v2026.12.02",
+   "stat": "F",
+   "lre": 14.978050874045442
+  },
+  {
+   "set": "Wampler5",
+   "kind": "lls",
+   "eng": "DatAR",
+   "stat": "beta",
+   "lre": 5.9198754754639555
+  },
+  {
+   "set": "Wampler5",
+   "kind": "lls",
+   "eng": "DatAR",
+   "stat": "se",
+   "lre": 12.321153718522067
+  },
+  {
+   "set": "Wampler5",
+   "kind": "lls",
+   "eng": "DatAR",
+   "stat": "resid_sd",
+   "lre": 14.80177856846743
+  },
+  {
+   "set": "Wampler5",
+   "kind": "lls",
+   "eng": "DatAR",
+   "stat": "r2",
+   "lre": 13.727601001906743
+  },
+  {
+   "set": "Wampler5",
+   "kind": "lls",
+   "eng": "DatAR",
+   "stat": "F",
+   "lre": 13.748426017423103
+  },
+  {
+   "set": "Wampler5",
+   "kind": "lls",
+   "eng": "R",
+   "stat": "beta",
+   "lre": 5.47279355370065
+  },
+  {
+   "set": "Wampler5",
+   "kind": "lls",
+   "eng": "R",
+   "stat": "se",
+   "lre": 13.595579115374756
+  },
+  {
+   "set": "Wampler5",
+   "kind": "lls",
+   "eng": "R",
+   "stat": "resid_sd",
+   "lre": 15.0
+  },
+  {
+   "set": "Wampler5",
+   "kind": "lls",
+   "eng": "R",
+   "stat": "r2",
+   "lre": 15.0
+  },
+  {
+   "set": "Wampler5",
+   "kind": "lls",
+   "eng": "R",
+   "stat": "F",
+   "lre": 15.0
+  },
+  {
+   "set": "Wampler5",
+   "kind": "lls",
+   "eng": "Python",
+   "stat": "beta",
+   "lre": 5.604734228417912
+  },
+  {
+   "set": "Wampler5",
+   "kind": "lls",
+   "eng": "Python",
+   "stat": "se",
+   "lre": 10.063007344070819
+  },
+  {
+   "set": "Wampler5",
+   "kind": "lls",
+   "eng": "Python",
+   "stat": "resid_sd",
+   "lre": 14.80177856846743
+  },
+  {
+   "set": "Wampler5",
+   "kind": "lls",
+   "eng": "Python",
+   "stat": "r2",
+   "lre": 13.727601001906743
+  },
+  {
+   "set": "Wampler5",
+   "kind": "lls",
+   "eng": "Python",
+   "stat": "F",
+   "lre": 13.748426017423103
+  },
+  {
+   "set": "Wampler5",
+   "kind": "lls",
+   "eng": "DatAR v2026.12.02",
+   "stat": "beta",
+   "lre": 6.6507451806503735
+  },
+  {
+   "set": "Wampler5",
+   "kind": "lls",
+   "eng": "DatAR v2026.12.02",
+   "stat": "se",
+   "lre": 10.276014731257515
+  },
+  {
+   "set": "Wampler5",
+   "kind": "lls",
+   "eng": "DatAR v2026.12.02",
+   "stat": "resid_sd",
+   "lre": 14.847536059028105
+  },
+  {
+   "set": "Wampler5",
+   "kind": "lls",
+   "eng": "DatAR v2026.12.02",
+   "stat": "r2",
+   "lre": 13.512975611852536
+  },
+  {
+   "set": "Wampler5",
+   "kind": "lls",
+   "eng": "DatAR v2026.12.02",
+   "stat": "F",
+   "lre": 13.45053173561198
+  }
+ ]
+}

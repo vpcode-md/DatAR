@@ -258,6 +258,38 @@ const M = (() => {
      ------------------------------------------------------------------ */
   /** Ajustement IRLS. X : lignes de la matrice de plan (constante incluse) ; family : "gaussian" | "binomial" | "poisson" | "negbin" ;
    *  theta (binomiale négative) ; offset ; w : poids a priori. Renvoie β, matrice de covariance non mise à l'échelle (X'WX)⁻¹, déviance, log-vraisemblance. */
+  /** Moindres carrés (pondérés) par décomposition QR de Householder, comme lm et glm.fit de R : la précision ne dépend plus du carré du
+   *  conditionnement de X (équations normales). Colonnes équilibrées par leur norme, une étape de raffinement itératif sur le résidu.
+   *  A : lignes de √w·x ; b : √w·z. Renvoie { beta, covU = (AᵀA)⁻¹ } ou null si une colonne est (presque) colinéaire aux précédentes. */
+  function qrLS(A, b, ic = -1) {
+    /* avec constante (colonne ic) : colonnes centrées sur leur moyenne pondérée, comme le recommande le NIST (Longley) ; retour à la paramétrisation d'origine ensuite */
+    if (ic >= 0 && A[0].length > 1) { const n0 = A.length, p0 = A[0].length; let cw = 0; for (let i = 0; i < n0; i++) cw += A[i][ic] * A[i][ic]; if (cw > 0) {
+      const m = new Float64Array(p0); for (let j = 0; j < p0; j++) if (j !== ic) { let t = 0; for (let i = 0; i < n0; i++) t += A[i][ic] * A[i][j]; m[j] = t / cw; }
+      const Ac = A.map(r => r.map((v, j) => j === ic ? v : v - m[j] * r[ic])); const f = qrLS(Ac, b, -1); if (!f) return null;
+      const beta = f.beta.slice(); for (let j = 0; j < p0; j++) if (j !== ic) beta[ic] -= m[j] * f.beta[j];
+      const T = zeros(p0, p0); for (let j = 0; j < p0; j++) T[j][j] = 1; for (let j = 0; j < p0; j++) if (j !== ic) T[ic][j] = -m[j];
+      const TC = T.map(r => f.covU[0].map((_, c) => r.reduce((t, v, l) => t + v * f.covU[l][c], 0))); const cov = TC.map(r => T.map(rt => r.reduce((t, v, l) => t + v * rt[l], 0)));
+      return { beta, covU: cov }; } }
+    const n = A.length, p = A[0].length; if (n < p) return null; const sc = new Float64Array(p);
+    const C = []; for (let j = 0; j < p; j++) { const c = new Float64Array(n); let ss = 0; for (let i = 0; i < n; i++) { c[i] = A[i][j]; ss += c[i] * c[i]; } sc[j] = Math.sqrt(ss) || 1; for (let i = 0; i < n; i++) c[i] /= sc[j]; C.push(c); }
+    const V = []; const Rd = new Float64Array(p);
+    for (let k = 0; k < p; k++) { const ck = C[k]; let nrm = 0; for (let i = k; i < n; i++) nrm += ck[i] * ck[i]; nrm = Math.sqrt(nrm);
+      const alpha = ck[k] > 0 ? -nrm : nrm; const v = new Float64Array(n); for (let i = k; i < n; i++) v[i] = ck[i]; v[k] -= alpha; let vn = 0; for (let i = k; i < n; i++) vn += v[i] * v[i];
+      V.push(vn > 0 ? [v, vn] : null);
+      if (vn > 0) for (let j = k + 1; j < p; j++) { const cj = C[j]; let s2 = 0; for (let i = k; i < n; i++) s2 += v[i] * cj[i]; const f = 2 * s2 / vn; for (let i = k; i < n; i++) cj[i] -= f * v[i]; }
+      Rd[k] = alpha; ck[k] = alpha; for (let i = k + 1; i < n; i++) ck[i] = 0; }
+    let mx = 0; for (let k = 0; k < p; k++) mx = Math.max(mx, Math.abs(Rd[k])); for (let k = 0; k < p; k++) if (!(Math.abs(Rd[k]) > 1e-14 * mx)) return null;
+    const Qt = r => { const q = Float64Array.from(r); for (let k = 0; k < p; k++) { if (!V[k]) continue; const [v, vn] = V[k]; let s2 = 0; for (let i = k; i < n; i++) s2 += v[i] * q[i]; const f = 2 * s2 / vn; for (let i = k; i < n; i++) q[i] -= f * v[i]; } return q; };
+    const Rsolve = q => { const x = new Float64Array(p); for (let j = p - 1; j >= 0; j--) { let t = q[j]; for (let l = j + 1; l < p; l++) t -= C[l][j] * x[l]; x[j] = t / C[j][j]; } return x; };
+    let x = Rsolve(Qt(b));
+    /* raffinement : résidu r = b − A x (colonnes équilibrées), correction par la même décomposition */
+    const res = new Float64Array(n); for (let i = 0; i < n; i++) { let t = b[i]; for (let j = 0; j < p; j++) t -= (A[i][j] / sc[j]) * x[j]; res[i] = t; }
+    const dx = Rsolve(Qt(res)); for (let j = 0; j < p; j++) x[j] += dx[j];
+    /* (RᵀR)⁻¹ = R⁻¹ R⁻ᵀ, ramené à l'échelle d'origine */
+    const Ri = zeros(p, p); for (let c = 0; c < p; c++) { for (let j = p - 1; j >= 0; j--) { let t = j === c ? 1 : 0; for (let l = j + 1; l < p; l++) t -= C[l][j] * Ri[l][c]; Ri[j][c] = t / C[j][j]; } }
+    const cov = zeros(p, p); for (let a2 = 0; a2 < p; a2++) for (let b2 = 0; b2 <= a2; b2++) { let t = 0; for (let l = Math.max(a2, b2); l < p; l++) t += Ri[a2][l] * Ri[b2][l]; cov[a2][b2] = cov[b2][a2] = t / (sc[a2] * sc[b2]); }
+    return { beta: Array.from(x, (v, j) => v / sc[j]), covU: cov };
+  }
   function glmFit(y, X, family = "gaussian", o = {}) {
     const n = y.length, p = X[0].length; const off = o.offset || null, w0 = o.w || null, theta = o.theta;
     const linkinv = family === "gaussian" ? e => e : family === "binomial" ? e => 1 / (1 + Math.exp(-e)) : e => Math.exp(e);
@@ -265,20 +297,19 @@ const M = (() => {
     const dmu = family === "gaussian" ? () => 1 : family === "binomial" ? m => m * (1 - m) : m => m;
     let mu = y.map(v => family === "binomial" ? (v + 0.5) / 2 : family === "gaussian" ? v : v + 0.1); let eta = mu.map((m, i) => (family === "gaussian" ? m : family === "binomial" ? Math.log(m / (1 - m)) : Math.log(m)));
     let beta = new Array(p).fill(0), dev = Infinity, it = 0, conv = false, XtWX = null;
+    const ic = X[0].findIndex((_, j) => X.every(r => r[j] === 1));   /* colonne de constante, s'il y en a une */
     const devf = (m) => { let d = 0; for (let i = 0; i < n; i++) { const wi = w0 ? w0[i] : 1, yi = y[i], mi = m[i];
       if (family === "gaussian") d += wi * sq(yi - mi); else if (family === "binomial") d += 2 * wi * ((yi > 0 ? yi * Math.log(yi / mi) : 0) + (yi < 1 ? (1 - yi) * Math.log((1 - yi) / (1 - mi)) : 0));
       else if (family === "poisson") d += 2 * wi * ((yi > 0 ? yi * Math.log(yi / mi) : 0) - (yi - mi)); else d += 2 * wi * ((yi > 0 ? yi * Math.log(yi / mi) : 0) - (yi + theta) * Math.log((yi + theta) / (mi + theta))); } return d; };
     for (it = 1; it <= 50; it++) {
-      XtWX = zeros(p, p); const Xtz = new Array(p).fill(0);
-      for (let i = 0; i < n; i++) { const g = dmu(mu[i]); const wi = (w0 ? w0[i] : 1) * g * g / varf(mu[i]); const z = eta[i] - (off ? off[i] : 0) + (y[i] - mu[i]) / g; const x = X[i];
-        for (let a = 0; a < p; a++) { Xtz[a] += wi * x[a] * z; for (let b = 0; b <= a; b++) XtWX[a][b] += wi * x[a] * x[b]; } }
-      for (let a = 0; a < p; a++) for (let b = a + 1; b < p; b++) XtWX[a][b] = XtWX[b][a];
-      const nb = solve(XtWX.map(r => r.slice()), Xtz); if (!nb) return { error: "matrice singulière (variables colinéaires ?)" };
+      const Aw = new Array(n), bw = new Float64Array(n);
+      for (let i = 0; i < n; i++) { const g = dmu(mu[i]); const wi = (w0 ? w0[i] : 1) * g * g / varf(mu[i]); const z = eta[i] - (off ? off[i] : 0) + (y[i] - mu[i]) / g; const r = Math.sqrt(Math.max(0, wi)); Aw[i] = X[i].map(v => r * v); bw[i] = r * z; }
+      const qr = qrLS(Aw, bw, ic); if (!qr) return { error: "matrice singulière (variables colinéaires ?)" }; const nb = qr.beta;
       const ne = X.map((x, i) => dot(x, nb) + (off ? off[i] : 0)); const nm = ne.map(e => { let m = linkinv(e); if (family === "binomial") m = Math.min(1 - 1e-12, Math.max(1e-12, m)); return m; });
       const nd = devf(nm); beta = nb; eta = ne; mu = nm; if (Math.abs(nd - dev) / (Math.abs(nd) + 0.1) < 1e-10) { dev = nd; conv = true; break; } dev = nd; }
     /* covariance au point final */
-    XtWX = zeros(p, p); for (let i = 0; i < n; i++) { const g = dmu(mu[i]); const wi = (w0 ? w0[i] : 1) * g * g / varf(mu[i]); const x = X[i]; for (let a = 0; a < p; a++) for (let b = 0; b < p; b++) XtWX[a][b] += wi * x[a] * x[b]; }
-    const covU = inv(XtWX); let ll = NaN;
+    XtWX = zeros(p, p); const Af = new Array(n); for (let i = 0; i < n; i++) { const g = dmu(mu[i]); const wi = (w0 ? w0[i] : 1) * g * g / varf(mu[i]); const x = X[i]; const r = Math.sqrt(Math.max(0, wi)); Af[i] = x.map(v => r * v); for (let a = 0; a < p; a++) for (let b = 0; b < p; b++) XtWX[a][b] += wi * x[a] * x[b]; }
+    const qf = qrLS(Af, new Float64Array(n), ic); const covU = qf ? qf.covU : inv(XtWX); let ll = NaN;
     if (family === "poisson") { ll = 0; for (let i = 0; i < n; i++) ll += (w0 ? w0[i] : 1) * (y[i] * Math.log(mu[i]) - mu[i] - lgamma(y[i] + 1)); }
     if (family === "negbin") { ll = 0; for (let i = 0; i < n; i++) ll += (w0 ? w0[i] : 1) * (lgamma(theta + y[i]) - lgamma(theta) - lgamma(y[i] + 1) + theta * Math.log(theta) + y[i] * Math.log(mu[i]) - (theta + y[i]) * Math.log(theta + mu[i])); }
     if (family === "binomial") { ll = 0; for (let i = 0; i < n; i++) ll += (w0 ? w0[i] : 1) * (y[i] * Math.log(mu[i]) + (1 - y[i]) * Math.log(1 - mu[i])); }
@@ -312,10 +343,12 @@ const M = (() => {
   }
   /** Moindres carrés ordinaires avec R², F global, VIF. */
   function ols(y, X, names) {
-    const fit = glmFit(y, X, "gaussian"); if (fit.error) return fit; const n = y.length, p = X[0].length; const my = mean(y); const tss = sum(y.map(v => sq(v - my))); const rss = fit.dev;
-    const r2 = 1 - rss / tss, ar2 = 1 - (1 - r2) * (n - 1) / (n - p); const F = ((tss - rss) / (p - 1)) / (rss / (n - p)); const co = coefTable(fit, names, "gaussian");
+    const fit = glmFit(y, X, "gaussian"); if (fit.error) return fit; const n = y.length, p = X[0].length; const rss = fit.dev;
+    /* modèle sans constante : R² et F non centrés (Σy²), comme R, SAS et le NIST */
+    const hasInt = X[0].some((_, j) => X.every(r => r[j] === X[0][j] && r[j] !== 0)); const my = hasInt ? mean(y) : 0; const tss = sum(y.map(v => sq(v - my))); const q = hasInt ? p - 1 : p;
+    const r2 = 1 - rss / tss, ar2 = 1 - (1 - r2) * (n - (hasInt ? 1 : 0)) / (n - p); const F = ((tss - rss) / q) / (rss / (n - p)); const co = coefTable(fit, names, "gaussian");
     const vif = []; for (let j = 1; j < p; j++) { if (p < 3) { vif.push(1); continue; } const yj = X.map(r => r[j]); const Xj = X.map(r => r.filter((_, k) => k !== j)); const fj = glmFit(yj, Xj, "gaussian"); const m2 = mean(yj); const t2 = sum(yj.map(v => sq(v - m2))); vif.push(fj.error ? NaN : 1 / (fj.dev / t2)); }
-    return { ...fit, coefs: co, r2, ar2, F, df1: p - 1, df2: n - p, pF: 1 - pf(F, p - 1, n - p), sigma: Math.sqrt(rss / (n - p)), vif, resid: y.map((v, i) => v - fit.mu[i]) };
+    return { ...fit, coefs: co, r2, ar2, F, df1: q, df2: n - p, pF: 1 - pf(F, q, n - p), sigma: Math.sqrt(rss / (n - p)), vif, resid: y.map((v, i) => v - fit.mu[i]), noIntercept: !hasInt };
   }
   /* ------------------------------------------------------------------
      DIAGNOSTICS DES MODÈLES (comme R : hatvalues, rstandard, cooks.distance ; lmtest::bptest ; sandwich::vcovHC « HC3 »)

@@ -10,7 +10,13 @@
 const DICO_COLS = ["Feuille", "Variable", "Libelle_FR", "Libelle_EN", "Description", "Type", "Nature", "Unite", "Valeurs_autorisees", "Min_plausible", "Max_plausible",
   "Source", "Regle_derivation", "Statut", "Lieu_recueil_suggere", "Objectif_protocole", "Motifs_reconnaissance", "Commentaire"];
 const SPECIAL = new Set(["_IMPUTATIONS", "_PROJET", "Dictionnaire", "Listes", "Concordance_def", "Concordance_paires", "Protocole", "Meta", "_ETAT_APP", "Validation_fusion", "Journal_modifications", "Correspondances", "Journal_statut_vital", "Plan_analyse", "Correspondance_modele", "Journal_associations", "Journal_OCR"]);
-const MESURES = { continue: "Continue", ordinale: "Ordinale", nominale: "Nominale", binaire: "Binaire", date: "Date", id: "Identifiant", texte: "Texte libre" };
+/* « nominale » est la clé interne historique (classeurs, tests) ; elle s'affiche et s'exporte « catégorielle » depuis le 05/12/2026. */
+const MESURES = i18nLazy(() => ({ continue: T("Continue", "Continuous"), ordinale: T("Ordinale", "Ordinal"), nominale: T("Catégorielle", "Categorical"), binaire: T("Binaire", "Binary"), date: T("Date", "Date"), id: T("Identifiant", "Identifier"), texte: T("Texte libre", "Free text"),
+  duree: T("Durée / délai", "Duration / delay"), comptage: T("Comptage", "Count"), pourcentage: T("Pourcentage", "Percentage"), heure: T("Heure", "Time of day"), multiple: T("Réponses multiples", "Multiple responses") }));
+/** Types ajoutés le 05/12/2026 : leur comportement dans les calculs est celui du type de base (une durée, un comptage, un pourcentage
+ *  s'analysent comme des variables continues ; une heure et des réponses multiples ne sont pas analysées directement).
+ *  nature() renvoie le type de base (calculs) ; natureFine() le type détaillé (affichage, suggestions, contrôles). */
+const NAT_BASE = { duree: "continue", comptage: "continue", pourcentage: "continue", heure: "texte", multiple: "texte" };
 
 const P = {
   name: "", cible: "", cle: "", tables: {}, order: [], dico: [], listes: {}, conc: { defs: [], pairs: {} }, mappings: [], validations: {},
@@ -230,7 +236,7 @@ const DICO_SYN = [[/^(feuille|table|sheet|onglet|fichier)$/, "Feuille"], [/^(var
   [/^(nature|mesure|type_de_mesure|measure|type_mesure)$/, "Nature"], [/^(type|format|type_variable)$/, "Type"], [/^(unite|unit|units|unites)$/, "Unite"],
   [/^(codage|code|codes|valeurs_autorisees|valeurs|modalites|levels|coding|categories|liste|valeurs_possibles)$/, "Valeurs_autorisees"], [/^(min_plausible|min|minimum|borne_inf|borne_basse)$/, "Min_plausible"], [/^(max_plausible|max|maximum|borne_sup|borne_haute)$/, "Max_plausible"]];
 const NAT_SYN = { continue: "continue", continu: "continue", numerique: "continue", nombre: "continue", quantitative: "continue", quantitatif: "continue", numeric: "continue", continuous: "continue", binaire: "binaire", oui_non: "binaire", binary: "binaire", dichotomique: "binaire",
-  nominale: "nominale", nominal: "nominale", categorielle: "nominale", qualitative: "nominale", qualitatif: "nominale", liste: "nominale", categorical: "nominale", ordinale: "ordinale", ordinal: "ordinale", date: "date", texte: "texte", text: "texte", libre: "texte", id: "id", identifiant: "id", identifier: "id" };
+  nominale: "nominale", nominal: "nominale", categorielle: "nominale", categoriel: "nominale", categorie: "nominale", categorielle_ordonnee: "ordinale", ordonnee: "ordinale", continue_: "continue", identification: "id", duree: "duree", delai: "duree", duration: "duree", comptage: "comptage", count: "comptage", pourcentage: "pourcentage", percentage: "pourcentage", pourcent: "pourcentage", heure: "heure", time_of_day: "heure", multiple: "multiple", reponses_multiples: "multiple", choix_multiple: "multiple", multiple_responses: "multiple", qualitative: "nominale", qualitatif: "nominale", liste: "nominale", categorical: "nominale", ordinale: "ordinale", ordinal: "ordinale", date: "date", texte: "texte", text: "texte", libre: "texte", id: "id", identifiant: "id", identifier: "id" };
 function dicoHeaderMap(headers) { const used = new Set(); const out = {};
   headers.forEach(h => { const n = dNorm(h); let t = DICO_COLS.find(c => dNorm(c) === n) || (DICO_SYN.find(([re]) => re.test(n)) || [])[1] || null; if (t && used.has(t)) t = null; if (t) used.add(t); out[h] = t; }); return out; }
 /** « 0=non ; 1=oui » → « 0=non;1=oui » ; « 1 à 5 » → « 1;2;3;4;5 » ; « 0/1 » → « 0;1 » ; « 3 ou 4 » → « 3;4 ». */
@@ -275,16 +281,25 @@ function ensureDico() {
   for (const t of Object.values(P.tables)) for (const c of t.cols) {
     let d = dico(t.name, c);
     if (!d) { d = Object.fromEntries(DICO_COLS.map(k => [k, null])); Object.assign(d, { Feuille: t.name, Variable: c, Libelle_FR: c.replace(/_/g, " "), Statut: "Inférée", Source: t.role === "cible" ? "—" : t.name }); P.dico.push(d); }
+    if (d.Commentaire === TYPE_CHK_OLD) d.Commentaire = TYPE_CHK;
+    if (d.Nature && !MESURES[d.Nature] && NAT_SYN[dNorm(d.Nature)]) d.Nature = NAT_SYN[dNorm(d.Nature)];   /* « categorielle », « catégoriel »… */
     if (!d.Nature || !MESURES[d.Nature]) { if (d.Nature && !d.Commentaire) d.Commentaire = "Nature d'origine : " + d.Nature; const vals = t.rows.map(r => r[c]); d.Nature = inferNature(vals, d, c, t);
       if ((d.Nature === "nominale" || d.Nature === "ordinale") && !allowed(d) && vals.some(x => !isMissing(x)) && vals.every(x => isMissing(x) || isFinite(num(x))) && !d.Commentaire) d.Commentaire = TYPE_CHK; }
     if (!d.Libelle_FR) d.Libelle_FR = d.Description || c.replace(/_/g, " ");
   }
   reindexDico();
 }
+/* noms évoquant une durée, un comptage, un pourcentage (types proposés à l'import, modifiables au Dictionnaire) */
+const DUR_NAME_RE = /d[ée]lai|dur[ée]e|_h$|_j$|_min$|_jours?$|_heures?$|\bjours?\b|\bheures?\b|\bdms\b|\blos\b|length of stay|anciennet[ée]|temps_|duration|delay/i;
+const CNT_NAME_RE = /^nb_|^n_|_nb$|^nbre|nombre d|count|n_episodes|_episodes$/i;
+const PCT_NAME_RE = /pct|pourcent|percent|%|spo2|sao2|sat_?o2|fevg|lvef|h[ée]matocrite|\btp\b|_pct$/i;
 const ORD_NAME_RE = /score|asa|mallampati|cormack|rankin|\bmrs|glasgow|gcs|nyha|stade|stage|grade|classe|class\b|[ée]chelle|\beva\b|\bnrs\b|niveau|apgar|ecog|child|killip|braden|kdigo|\bcfs\b|force|douleur|pain|likert|satisfaction|s[ée]v[ée]rit[ée]|severity|nb_|nombre|count/i;
 /** Variables dont le type a été déduit de codes entiers peu nombreux : à vérifier par l'utilisateur. */
-const TYPE_CHK = "Type déduit de codes entiers peu nombreux : à vérifier (nominale, ordinale ou continue)";
-/** Type de mesure (à la jamovi) : continue, ordinale, nominale, binaire, date, id, texte. */
+const TYPE_CHK = "Type déduit de codes entiers peu nombreux : à vérifier (catégorielle, ordinale ou continue)";
+const TYPE_CHK_OLD = "Type déduit de codes entiers peu nombreux : à vérifier (nominale, ordinale ou continue)";   /* classeurs antérieurs au 05/12/2026 */
+/** Dictionnaire tel qu'il est exporté : la clé interne « nominale » devient « categorielle ». */
+const dicoExport = () => P.dico.map(d => d.Nature === "nominale" ? { ...d, Nature: "categorielle" } : d);
+/** Type de mesure : continue, ordinale, catégorielle (clé « nominale »), binaire, date, id, texte. */
 function inferNature(vals, d, name, t) {
   const n0 = String(d?.Nature || "").toLowerCase(); const typ = String(d?.Type || "").toLowerCase();
   if (n0.startsWith("binaire")) return "binaire"; if (n0.startsWith("cat") || n0.startsWith("nominale")) return "nominale"; if (n0.startsWith("ordinale")) return "ordinale";
@@ -295,8 +310,14 @@ function inferNature(vals, d, name, t) {
   if (name === P.cle || (/^id[_ ]|_id$|^ID/.test(name) && new Set(v).size === v.length) || (isIdName(name) && !/date|time|heure|d[ée]but|fin\b/i.test(name) && v.every(x => !isFinite(num(x)) || Number.isInteger(num(x))) && new Set(v.map(String)).size >= 0.9 * v.length)) return "id";
   if (v.every(x => isFinite(num(x)))) { const u = new Set(v.map(num)); if (u.size <= 2) return "binaire";
     /* codes entiers peu nombreux (1/2/3, ASA, Mallampati, centre…) : nominale ou ordinale, à vérifier (bandeau « types à vérifier ») */
+    if (CNT_NAME_RE.test(name + " " + (d?.Libelle_FR || "")) && v.every(x => num(x) >= 0 && Number.isInteger(num(x)))) return "comptage";
     if (u.size < 10 && [...u].every(Number.isInteger) && v.length >= 3 * u.size) return ORD_NAME_RE.test(name + " " + (d?.Libelle_FR || "")) ? "ordinale" : "nominale";
+    const nm = name + " " + (d?.Libelle_FR || ""); const xs = v.map(num);
+    if (DUR_NAME_RE.test(nm) && xs.every(x => x >= 0)) return "duree";
+    if (PCT_NAME_RE.test(nm) && xs.every(x => x >= 0 && x <= 100)) return "pourcentage";
     return "continue"; }
+  if (v.every(x => /^\s*\d{1,2}[:h]\d{2}(:\d{2}([.,]\d+)?)?\s*$/.test(String(x)))) return "heure";
+  { const sv = v.map(String); const sep = /\s*[;|+]\s*|\s*,\s*(?=\D)/; const withSep = sv.filter(x => /[;|+]/.test(x)).length; if (withSep >= Math.max(2, 0.2 * sv.length)) { const tok = new Set(sv.flatMap(x => x.split(sep).map(t => t.trim()).filter(Boolean))); if (tok.size <= 30 && tok.size <= new Set(sv).size + 5) return "multiple"; } }
   if (v.every(x => toDate(x) && /\d{4}-\d{2}-\d{2}|\d{1,2}\/\d{1,2}\/\d{2,4}/.test(String(x)))) return "date";
   const u = new Set(v.map(String)).size; if (u <= 2) return "binaire"; if (u <= Math.max(12, Math.min(40, v.length / 5))) return "nominale";
   return u / v.length > 0.9 ? "id" : "texte";
@@ -307,7 +328,8 @@ function allowed(d) { const a = allowedRaw(d); return a ? a.map(s => { const m =
 function allowedLabels(d) { const a = allowedRaw(d); const m = new Map(); (a || []).forEach(s => { const x = s.match(/^([^=]+?)\s*=\s*(.+)$/); if (x) m.set(x[1].trim(), x[2].trim()); }); return m; }
 /** Libellé d'affichage d'une modalité codée (« 1 » → « homme » si le dictionnaire dit « 1=homme »). */
 function lvLabel(table, v, code) { const m = allowedLabels(dico(table, v)); const s = String(code ?? ""); return m.has(s) ? m.get(s) : s; }
-function nature(table, v) { return (dico(table, v) || {}).Nature || "nominale"; }
+function natureFine(table, v) { return (dico(table, v) || {}).Nature || "nominale"; }
+function nature(table, v) { const n = natureFine(table, v); return NAT_BASE[n] || n; }
 function label(table, v) { const d = dico(table, v); if (!d) return v; return (SET.lang === "en" ? (d.Libelle_EN || d.Libelle_FR) : (d.Libelle_FR || d.Libelle_EN)) || v; }
 function unitOf(table, v) { const d = dico(table, v); return d && d.Unite ? String(d.Unite) : ""; }
 function levels(table, v, rows) {
@@ -340,6 +362,7 @@ function getData(level) {
 const varInfo = (data, id) => data.vars.find(v => v.id === id) || { id, table: data.level, col: id };
 const vLabel = (data, id) => { const v = varInfo(data, id); return label(v.table, v.col); };
 const vNature = (data, id) => { const v = varInfo(data, id); return nature(v.table, v.col); };
+const vNatureFine = (data, id) => { const v = varInfo(data, id); return natureFine(v.table, v.col); };
 const vUnit = (data, id) => { const v = varInfo(data, id); return unitOf(v.table, v.col); };
 /** Unité à afficher après le libellé : vide si le libellé la contient déjà (A23, « IMC (kg/m²), kg/m² »). */
 const vUnitX = (data, id) => { const u = vUnit(data, id); if (!u) return u; const l = String(vLabel(data, id)).toLowerCase().replace(/\s+/g, ""), k = String(u).toLowerCase().replace(/\s+/g, ""); return l.includes(k) ? "" : u; };
@@ -350,7 +373,7 @@ const eqv = (a, b) => { if (isMissing(a)) return false; const x = num(a), y = nu
 const OPS = { "=": (a, b) => eqv(a, b), "≠": (a, b) => !isMissing(a) && !eqv(a, b), "<": (a, b) => num(a) < num(b), "≤": (a, b) => num(a) <= num(b), ">": (a, b) => num(a) > num(b),
   "≥": (a, b) => num(a) >= num(b), "renseigné": a => !isMissing(a), "manquant": a => isMissing(a), "parmi": (a, b) => String(b).split("|").some(s => eqv(a, s)) };
 function applyFilters(rows, filters) { return (filters || []).length ? rows.filter(r => filters.every(f => OPS[f.op] ? OPS[f.op](r[f.v], f.val) : true)) : rows; }
-function filterText(data, filters) { return (filters || []).map(f => `${vLabel(data, f.v)} ${f.op}${["renseigné", "manquant"].includes(f.op) ? "" : " " + f.val}`).join(T(" et ", " and ")); }
+function filterText(data, filters) { return (filters || []).map(f => `${vLabel(data, f.v)} ${f.op === "parmi" ? T("parmi", "in") : f.op}${["renseigné", "manquant"].includes(f.op) ? "" : " " + (f.op === "parmi" ? String(f.val ?? "").split("|").join(", ") : f.val)}`).join(T(" et ", " and ")); }
 
 /* ---------- Modifications (journal) ---------- */
 /** Version de chaque colonne (incrémentée à chaque modification) : invalide seulement le profil de la colonne modifiée. */
@@ -373,7 +396,12 @@ function validateValue(table, col, v) {
   if (nat === "continue" && !isFinite(num(v))) return T("Valeur non numérique", "Not numeric");
   const lo = num(d.Min_plausible), hi = num(d.Max_plausible); if (isFinite(lo) && num(v) < lo) return T("Inférieure au minimum plausible", "Below plausible minimum");
   if (isFinite(hi) && num(v) > hi) return T("Supérieure au maximum plausible", "Above plausible maximum");
-  if (nat === "date" && !toDate(v)) return T("Date illisible", "Unreadable date"); return null;
+  if (nat === "date" && !toDate(v)) return T("Date illisible", "Unreadable date");
+  if (["duree", "comptage", "pourcentage"].includes(nat) && !isFinite(num(v))) return T("Valeur non numérique", "Not numeric");
+  if (nat === "pourcentage" && (num(v) < 0 || num(v) > 100)) return T("Pourcentage hors de 0 à 100", "Percentage outside 0–100");
+  if ((nat === "duree" || nat === "comptage") && num(v) < 0) return T("Valeur négative", "Negative value");
+  if (nat === "comptage" && !Number.isInteger(num(v))) return T("Comptage non entier", "Count not an integer");
+  if (nat === "heure" && !/^\s*\d{1,2}[:h]\d{2}(:\d{2}([.,]\d+)?)?\s*$/.test(String(v))) return T("Heure illisible (HH:MM)", "Unreadable time (HH:MM)"); return null;
 }
 
 /* ---------- Variables calculées (règles strictes : tous les items requis) ---------- */
@@ -419,7 +447,7 @@ function buildWorkbook(opts = {}) {
   const wb = XLSX.utils.book_new(); const add = (name, ws) => XLSX.utils.book_append_sheet(wb, ws, name); const SM = sheetMap();
   const names = [P.cible, ...P.order.filter(n => n !== P.cible)];
   for (const n of names) { const t = P.tables[n]; add(SM[n], sheetFromRows(t.rows, t.cols, n)); }
-  add("Dictionnaire", sheetFromRows(P.dico, DICO_COLS));
+  add("Dictionnaire", sheetFromRows(dicoExport(), DICO_COLS));
   if (typeof miOn === "function" && miOn()) add(MI_SHEET, sheetFromRows(miSheetRows(), ["id", "m", "variable", "valeur"]));
   if (Object.keys(P.listes).length) { const L = P.listes; const mx = Math.max(...Object.values(L).map(a => a.length)); const rows = Array.from({ length: mx }, (_, i) => Object.fromEntries(Object.keys(L).map(k => [k, L[k][i] ?? null]))); add("Listes", sheetFromRows(rows, Object.keys(L))); }
   add("Validation_fusion", sheetFromRows(mappingRows(), ["ID", "Variable_cible", "Source", "Type", "Tolerance", "Origine", "N_paires", "Compatibilite_pct", "CCC_ou_kappa", "Verdict_suggere", "Decision", "Commentaire", "Date_decision"]));
@@ -456,6 +484,6 @@ async function exportZip0(kind) {
   const zip = new JSZip(); const names = [P.cible, ...P.order.filter(n => n !== P.cible)];
   if (kind === "csv") { for (const [i, n] of names.entries()) { await progTick(0.8 * i / names.length, T(`Table « ${n} » (${i + 1}/${names.length})`, `Table "${n}"`)); zip.file(slug(n) + ".csv", csvOf(P.tables[n].rows, P.tables[n].cols, n)); } zip.file("Dictionnaire.csv", csvOf(P.dico, DICO_COLS)); zip.file("Journal_modifications.csv", csvOf(P.log, ["Date", "Table", "Cle", "Variable", "Ancienne_valeur", "Nouvelle_valeur", "Source", "Note"])); }
   else { for (const [i, n] of names.entries()) { await progTick(0.8 * i / names.length, T(`Table « ${n} » (${i + 1}/${names.length})`, `Table "${n}"`)); const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, sheetFromRows(P.tables[n].rows, P.tables[n].cols, n), safeSheetName(n, new Set())); zip.file(slug(n) + ".xlsx", XLSX.write(wb, { bookType: "xlsx", type: "array", compression: true })); }
-    const wd = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wd, sheetFromRows(P.dico, DICO_COLS), "Dictionnaire"); zip.file("Dictionnaire.xlsx", XLSX.write(wd, { bookType: "xlsx", type: "array", compression: true })); }
+    const wd = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wd, sheetFromRows(dicoExport(), DICO_COLS), "Dictionnaire"); zip.file("Dictionnaire.xlsx", XLSX.write(wd, { bookType: "xlsx", type: "array", compression: true })); }
   await progTick(0.85, T("Compression de l'archive", "Compressing the archive")); await download(slug(projName()) + (kind === "csv" ? "_csv_par_feuille.zip" : "_xlsx_par_feuille.zip"), await zip.generateAsync({ type: "blob", compression: "DEFLATE" }));
 }

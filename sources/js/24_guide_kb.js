@@ -427,7 +427,7 @@ const GUIDE = () => [
   { obj: "comparer", y: T("quantitative asymétrique ou ordinale", "skewed or ordinal"), x: T("2 groupes", "2 groups"), k: ["mwu"], a: "compare", o: { test: "mwu" } },
   { obj: "comparer", y: T("quantitative, distribution normale", "continuous, normal"), x: T("3 groupes ou plus", "3+ groups"), k: ["anova", "welch_anova", "tukey"], a: "compare", o: { test: "auto" } },
   { obj: "comparer", y: T("quantitative asymétrique ou ordinale", "skewed or ordinal"), x: T("3 groupes ou plus", "3+ groups"), k: ["kruskal", "dunn"], a: "compare", o: { test: "kruskal" } },
-  { obj: "comparer", y: T("qualitative (binaire ou nominale)", "categorical"), x: T("2 groupes ou plus", "2+ groups"), k: ["chi2", "fisher", "cramer"], a: "contingency" },
+  { obj: "comparer", y: T("qualitative (binaire ou catégorielle)", "categorical"), x: T("2 groupes ou plus", "2+ groups"), k: ["chi2", "fisher", "cramer"], a: "contingency" },
   { obj: "comparer", y: T("plusieurs variables à la fois", "many variables"), x: T("2 groupes ou plus", "2+ groups"), k: ["desc", "padj"], a: "desc" },
   { obj: "comparer", y: T("critère composite hiérarchisé", "hierarchical composite"), x: T("2 groupes", "2 groups"), k: ["winratio"], a: "winratio" },
   { obj: "comparer", y: T("effet dans des sous-groupes", "effect in subgroups"), x: T("traitement × sous-groupe", "treatment × subgroup"), k: ["subgroup", "padj"], a: "subgroup" },

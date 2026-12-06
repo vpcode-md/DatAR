@@ -32,8 +32,10 @@ function toDate(v) {
   if (v instanceof Date) return v;
   if (typeof v === "number" && v > 20000 && v < 80000) { const u = new Date(Math.round((v - 25569) * 86400000)); return new Date(u.getUTCFullYear(), u.getUTCMonth(), u.getUTCDate(), u.getUTCHours(), u.getUTCMinutes(), u.getUTCSeconds()); }
   const s = String(v ?? "").trim(); let m;
-  if ((m = s.match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/))) return new Date(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0));
-  if ((m = s.match(/^(\d{1,2})[\/.](\d{1,2})[\/.](\d{2,4})(?:\s+(\d{1,2})[:h](\d{2}))?/))) { let y = +m[3]; if (y < 100) y += y < 50 ? 2000 : 1900; return new Date(y, +m[2] - 1, +m[1], +(m[4] || 0), +(m[5] || 0)); }
+  /* date et heure : secondes et millièmes acceptés (« 2023-12-18 07:25:00.000 », « 2023-12-18T07:25:00Z »), heure locale */
+  const ms = x => x ? Math.round(+("0." + x) * 1000) : 0;
+  if ((m = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?:[ T](\d{1,2})[:h](\d{2})(?::(\d{2})(?:[.,](\d{1,6}))?)?)?/))) return new Date(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0), ms(m[7]));
+  if ((m = s.match(/^(\d{1,2})[\/.](\d{1,2})[\/.](\d{2,4})(?:[ T]+(\d{1,2})[:h](\d{2})(?::(\d{2})(?:[.,](\d{1,6}))?)?)?/))) { let y = +m[3]; if (y < 100) y += y < 50 ? 2000 : 1900; return new Date(y, +m[2] - 1, +m[1], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0), ms(m[7])); }
   return null;
 }
 const isoDate = d => d ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}` : "";
@@ -201,7 +203,7 @@ var PG = (() => { let hook = null, stack = [], last = 0;
       const h = { label: lab, n: Math.max(1, n), open: !n, k: 0, w: 1, lo, hi, count }; /* n = 0 : nombre d'itérations inconnu (compteur affiché, barre arrêtée au début de l'étape) */ stack.push(h); emit(true); return h; },
     /** k unités faites ; w : nombre d'unités occupées par la sous-étape suivante (pondération des phases). Les sous-étapes restées ouvertes sont fermées. */
     step(h, k, w) { if (!h || !top(h)) return; h.k = k === undefined ? h.k + 1 : k; h.w = w || 1; emit(false); },
-    done(h) { if (!h || !top(h)) return; stack.pop(); const p = stack[stack.length - 1]; if (p && !p.open) { p.k = Math.min(p.n, p.k + (p.w || 1)); p.w = 1; } emit(false); }, /* l'étape englobante avance d'autant : la fraction ne recule jamais */
+    done(h) { if (!h || !top(h)) return; stack.pop(); if (!stack.length) return; /* dernière étape fermée : rien à émettre (une pile vide vaudrait 0 et ferait reculer la barre) */ const p = stack[stack.length - 1]; if (p && !p.open) { p.k = Math.min(p.n, p.k + (p.w || 1)); p.w = 1; } emit(false); }, /* l'étape englobante avance d'autant : la fraction ne recule jamais */
     note(h, lab) { if (!h || !top(h)) return; h.label = lab; emit(true); } };
 })();
 /** Raccourci pour les modules du moteur (aussi chargés seuls sous Node, sans PG). */

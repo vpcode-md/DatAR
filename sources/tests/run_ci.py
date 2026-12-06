@@ -14,7 +14,7 @@ import os, re, subprocess, sys, time, pathlib
 HERE = pathlib.Path(__file__).resolve().parent
 SUITES = {
     "interface": ["regression/regr.py", "regression/regr_adv.py", "regression/regr_tools.py", "regression/regr_std.py", "regression/regr_progress.py",
-                  "regression/regr_fiche.py", "regression/regr_t1_ocr.py", "regression/regr_calc.py", "regression/regr_params.py", "regression/regr_projets.py", "regression/regr_insee.py", "regression/regr_qualite.py", "regression/regr_plan.py", "regression/regr_modele.py", "regression/regr_ocr_med.py", "regression/regr_lot1.py", "regression/regr_lot2.py", "regression/regr_langues.py",
+                  "regression/regr_fiche.py", "regression/regr_t1_ocr.py", "regression/regr_calc.py", "regression/regr_params.py", "regression/regr_projets.py", "regression/regr_insee.py", "regression/regr_qualite.py", "regression/regr_plan.py", "regression/regr_modele.py", "regression/regr_ocr_med.py", "regression/regr_lot1.py", "regression/regr_lot2.py", "regression/regr_langues.py", "regression/regr_ux.py",
                   "regression/csp.py", "regression/figall.py", "regression/a11y.py"],
     "interface-r": ["regression/regr_new.py", "regression/regr_rapport.py", "regression/regr_ps.py", "regression/regr_lot3.py", "regression/regr_crisk.py", "regression/regr_sankey.py", "regression/regr_evalue.py", "regression/regr_lot4.py", "regression/regr_lot4b.py"],
     "moteur-python": [("moteur/gen.js", "moteur/ref.py"), ("moteur/gen_roc.js", "moteur/ref_roc.py"), ("moteur/gen_ps.js", "moteur/ref_ps.py"),

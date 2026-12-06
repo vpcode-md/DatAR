@@ -47,7 +47,7 @@ jobs:
         run: |
           if grep -nE '<script[^>]+src=|<link[^>]+href="https?:|import\(["'"'"']https?:' sources/js/*.js; then echo "::error::ressource externe dans le code de l'application"; exit 1; fi
 
-  # 3. Construction : DatAR.html doit se construire et sa CSP ne doit autoriser aucun script externe
+  # 3. Construction : DatAR.html doit se construire ; sa CSP n'autorise aucun script externe, hormis les moteurs R et Python de « Exécuter et comparer »
   build:
     runs-on: ubuntu-latest
     steps:
@@ -74,8 +74,11 @@ jobs:
           h = open("dist/DatAR.html", encoding="utf-8").read()
           csp = re.search(r'Content-Security-Policy" content="([^"]+)"', h).group(1)
           d = dict((p.split()[0], p.split()[1:]) for p in csp.split(";") if p.strip())
+          # Seule exception : les moteurs R (webR) et Python (Pyodide) du bouton « Exécuter et comparer »,
+          # chargés seulement après accord explicite de l'utilisateur ; les données ne quittent pas le poste.
+          MOTEURS = {"https://webr.r-wasm.org", "https://cdn.jsdelivr.net/pyodide/"}
           for k in ["script-src", "worker-src", "img-src", "style-src", "font-src"]:
-              ext = [s for s in d.get(k, []) if s.startswith("http")]
+              ext = [s for s in d.get(k, []) if s.startswith("http") and not (k in ("script-src", "worker-src") and s in MOTEURS)]
               if ext: sys.exit(f"{k} autorise un hôte externe : {ext}")
           if d.get("default-src") != ["'none'"]: sys.exit("default-src doit rester 'none'")
           if re.search(r'<script[^>]+src="https?:', h): sys.exit("script externe dans DatAR.html")

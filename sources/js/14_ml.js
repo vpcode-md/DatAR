@@ -65,8 +65,10 @@ const ML = (() => {
   /* ---------------- régressions pénalisées (descente de coordonnées) ---------------- */
   /** Objectif : (1/n) perte + λ [ (1 − α)/2 ‖β‖² + α ‖β‖₁ ] sur variables standardisées (ET en 1/n), constante non pénalisée ;
    *  perte gaussienne ½ (y − η)², binomiale −log-vraisemblance. Coefficients rendus sur l'échelle d'origine. */
+  /** Sans centrage-réduction (o.noStd) : pénalisation sur l'échelle d'origine des variables (glmnet standardize = FALSE). */
+  const noStd = X => ({ Z: X.map(r => r.slice()), m: new Array(X[0] ? X[0].length : 0).fill(0), s: new Array(X[0] ? X[0].length : 0).fill(1) });
   function enetPath(y, X, family, alpha, lambdas, o = {}) {
-    const n = y.length, p = X[0].length; const st = o.std || standardize(X); const Z = st.Z; const out = [];
+    const n = y.length, p = X[0].length; const st = o.std || (o.noStd ? noStd(X) : standardize(X)); const Z = st.Z; const out = [];
     const cols = Array.from({ length: p }, (_, j) => Float64Array.from(Z, r => r[j])); const ybar = y.reduce((a, b) => a + b, 0) / n;
     let b = new Float64Array(p), b0 = family === "binomial" ? Math.log(Math.max(1e-6, ybar) / Math.max(1e-6, 1 - ybar)) : ybar; const eta = new Float64Array(n).fill(b0);
     const soft = (z, g) => z > g ? z - g : z < -g ? z + g : 0; const thr = o.thresh || 1e-12;
@@ -94,14 +96,14 @@ const ML = (() => {
     return Array.from({ length: K }, (_, k) => lmax * Math.pow(ratio, k / (K - 1))); }
   function predictLin(fit, X, family) { return X.map(x => { const e = fit.intercept + dot(fit.beta, x); return family === "binomial" ? expit(e) : e; }); }
   /** Validation croisée de la pénalisation : λ minimisant la déviance moyenne (λ_min) et plus grand λ à moins d'une erreur-type (λ_1se). */
-  function enetCV(y, X, family, alpha, o = {}) { const n = y.length; const K = o.k || 10; const fo = o.folds || folds(y, K, o.seed || 20240101, family === "binomial"); const std = standardize(X); const lam = o.lambdas || lambdaSeq(y, X, family, alpha, { std });
+  function enetCV(y, X, family, alpha, o = {}) { const n = y.length; const K = o.k || 10; const fo = o.folds || folds(y, K, o.seed || 20240101, family === "binomial"); const std = o.noStd ? noStd(X) : standardize(X); const lam = o.lambdas || lambdaSeq(y, X, family, alpha, { std });
     const dev = lam.map(() => []); const oof = lam.map(() => new Array(n));
     const pgh = PGX.task(TTp("Validation croisée : pli", "Cross-validation: fold"), K + 1); for (let f = 0; f < K; f++) { PGX.step(pgh, f); const tr = [], te = []; for (let i = 0; i < n; i++) (fo[i] === f ? te : tr).push(i); if (!te.length || !tr.length) continue;
-      const path = enetPath(tr.map(i => y[i]), tr.map(i => X[i]), family, alpha, lam, { thresh: o.cvThresh || 1e-9 });
+      const path = enetPath(tr.map(i => y[i]), tr.map(i => X[i]), family, alpha, lam, { thresh: o.cvThresh || 1e-9, noStd: o.noStd });
       path.forEach((fit, l) => { const pr = predictLin(fit, te.map(i => X[i]), family); let d = 0; te.forEach((i, q) => { oof[l][i] = pr[q]; d += family === "binomial" ? -2 * (y[i] * Math.log(clampP(pr[q])) + (1 - y[i]) * Math.log(1 - clampP(pr[q]))) : sq(y[i] - pr[q]); }); dev[l].push(d / te.length); }); }
     PGX.step(pgh, K); const cvm = dev.map(a => a.reduce((s, v) => s + v, 0) / a.length), cvsd = dev.map((a, l) => Math.sqrt(a.reduce((s, v) => s + sq(v - cvm[l]), 0) / (a.length - 1) / a.length));
     let iMin = 0; cvm.forEach((v, l) => { if (v < cvm[iMin]) iMin = l; }); let i1 = iMin; for (let l = 0; l < iMin; l++) if (cvm[l] <= cvm[iMin] + cvsd[iMin]) { i1 = l; break; }
-    const path = enetPath(y, X, family, alpha, lam, { std }); return { lambda: lam, cvm, cvsd, iMin, i1se: i1, path, oofMin: oof[iMin], oof1se: oof[i1], folds: fo }; }
+    const path = enetPath(y, X, family, alpha, lam, { std }); return { lambda: lam, cvm, cvsd, iMin, i1se: i1, path, oofMin: oof[iMin], oof1se: oof[i1], oofAll: oof, folds: fo }; }
 
   /* ---------------- régression logistique de Firth ---------------- */
   /** Vraisemblance pénalisée l*(β) = l(β) + ½ log|I(β)| (prior de Jeffreys). fixed : { j: valeur } paramètres fixés (profil). */
@@ -223,6 +225,28 @@ const ML = (() => {
       const m = kind === "gb" ? gbFit(yt, Xt, family, o) : rfFit(yt, Xt, family, o); const pr = (kind === "gb" ? gbPredict : rfPredict)(m, te.map(i => X[i])); te.forEach((i, q) => { oof[i] = pr[q]; }); }
     PGX.done(pgh); return { oof, folds: fo }; }
 
-  return { folds, standardize, auc, calib, binMetrics, regMetrics, stepwise, stepStability, enetPath, lambdaSeq, enetCV, predictLin, firthFit, firth, linFit, rfeRank, rfecv, binner, gbFit, gbPredict, rfFit, rfPredict, rfPermImportance, cvPredict, predictTree };
+  /** Boosting avec arrêt précoce par validation croisée : chaque pli ajuste jusqu'à o.nTrees arbres, la perte hors pli est suivie arbre par arbre
+   *  (log-vraisemblance binomiale ou erreur quadratique) ; le nombre d'arbres retenu minimise la perte moyenne. Les prédictions hors pli
+   *  utilisent ce nombre d'arbres dans chaque pli (même choix et mêmes plis que la performance affichée : légèrement optimiste). */
+  function gbCV(y, X, family, o = {}) { const n = y.length; const K = o.k || 5; const fo = o.folds || folds(y, K, o.seed || 20240101, family === "binomial"); const T = o.nTrees ?? 500; const loss = new Float64Array(T); const mods = [];
+    const pgh = PGX.task(TTp("Arrêt précoce : pli", "Early stopping: fold"), K); for (let f = 0; f < K; f++) { PGX.step(pgh, f); const tr = [], te = []; for (let i = 0; i < n; i++) (fo[i] === f ? te : tr).push(i);
+      const m = gbFit(tr.map(i => y[i]), tr.map(i => X[i]), family, o); mods.push([m, te]); const e = new Float64Array(te.length).fill(m.base);
+      for (let t = 0; t < m.trees.length; t++) { let L = 0; for (let q = 0; q < te.length; q++) { e[q] += predictTree(m.trees[t], X[te[q]]); const yi = y[te[q]];
+          if (family === "binomial") { const pq = Math.min(1 - 1e-12, Math.max(1e-12, expit(e[q]))); L -= yi * Math.log(pq) + (1 - yi) * Math.log(1 - pq); } else L += sq(yi - e[q]); } loss[t] += L; } }
+    PGX.done(pgh); let best = 0; for (let t = 1; t < T; t++) if (loss[t] < loss[best]) best = t; const nBest = best + 1; const oof = new Array(n).fill(NaN);
+    mods.forEach(([m, te]) => { const mm = { ...m, trees: m.trees.slice(0, nBest) }; gbPredict(mm, te.map(i => X[i])).forEach((v, q) => { oof[te[q]] = v; }); });
+    return { oof, folds: fo, nBest, curve: Array.from(loss, v => v / n) }; }
+
+  /** Recalibration des probabilités prédites : logistique (Platt, sur le logit) ou isotonique (PAV). Renvoie une fonction p → p calibrée. */
+  function calibrator(y, p, kind) { const cp = v => Math.min(1 - 1e-6, Math.max(1e-6, v));
+    if (kind === "logistic") { const f = glmFit(y, p.map(v => [1, Math.log(cp(v) / (1 - cp(v)))]), "binomial"); if (f.error) return v => v; const [a, b] = f.beta; return v => expit(a + b * Math.log(cp(v) / (1 - cp(v)))); }
+    const ord = p.map((v, i) => i).sort((i, j) => p[i] - p[j]); const bl = []; for (const i of ord) { bl.push({ s: y[i], w: 1, lo: p[i], hi: p[i] }); while (bl.length > 1 && bl[bl.length - 2].s / bl[bl.length - 2].w >= bl[bl.length - 1].s / bl[bl.length - 1].w) { const b2 = bl.pop(), b1 = bl[bl.length - 1]; b1.s += b2.s; b1.w += b2.w; b1.hi = b2.hi; } }
+    const xs = bl.map(b => (b.lo + b.hi) / 2), ys = bl.map(b => Math.min(1 - 1e-4, Math.max(1e-4, b.s / b.w)));
+    return v => { if (v <= xs[0]) return ys[0]; if (v >= xs[xs.length - 1]) return ys[ys.length - 1]; let k = 1; while (xs[k] < v) k++; const t = (v - xs[k - 1]) / ((xs[k] - xs[k - 1]) || 1); return ys[k - 1] + t * (ys[k] - ys[k - 1]); }; }
+  /** Recalibration croisée : pour chaque pli, calibrateur ajusté sur les prédictions hors pli des autres plis, appliqué au pli. */
+  function recalCV(y, oof, fo, kind) { const out = oof.slice(); const K = Math.max(...fo) + 1; for (let f = 0; f < K; f++) { const tr = [], te = []; oof.forEach((v, i) => { if (!isFinite(v)) return; (fo[i] === f ? te : tr).push(i); }); if (!te.length || tr.length < 10) continue;
+      const cal = calibrator(tr.map(i => y[i]), tr.map(i => oof[i]), kind); te.forEach(i => { out[i] = cal(oof[i]); }); } return out; }
+
+  return { calibrator, recalCV, folds, standardize, auc, calib, binMetrics, regMetrics, stepwise, stepStability, enetPath, lambdaSeq, enetCV, predictLin, firthFit, firth, linFit, rfeRank, rfecv, binner, gbFit, gbPredict, gbCV, rfFit, rfPredict, rfPermImportance, cvPredict, predictTree };
 })();
 if (typeof module !== "undefined") module.exports = ML;

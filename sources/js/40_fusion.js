@@ -221,7 +221,7 @@ function cohRun(t) { const c = cohState(); const res = RULES.map(r => ({ ...r, i
   if (durCols.length) res.push({ id: "dur", lib: T(`Durées calculées négatives ou supérieures à ${c.durMax} jours (${durCols.join(", ")})`, `Durations negative or above ${c.durMax} days`), idx: t.rows.map((r, i) => durCols.some(col => { const v = num(r[col]); return isFinite(v) && (v < 0 || v > c.durMax); }) ? i : -1).filter(i => i >= 0) });
   RULES_LIB.filter(r => c.lib.includes(r.id) && r.need.every(x => t.cols.includes(x))).forEach(r => res.push({ ...r, idx: r.f(t.rows), metier: true }));
   return res; }
-function vNatureSafe(tn, col) { const d = dico(tn, col); if (d && d.Nature) return d.Nature; const v = P.tables[tn].rows.map(r => r[col]).filter(x => !isMissing(x)).slice(0, 50); return v.length && v.every(x => isFinite(num(x))) ? "continue" : "texte"; }
+function vNatureSafe(tn, col) { const d = dico(tn, col); if (d && d.Nature) return NAT_BASE[d.Nature] || d.Nature; const v = P.tables[tn].rows.map(r => r[col]).filter(x => !isMissing(x)).slice(0, 50); return v.length && v.every(x => isFinite(num(x))) ? "continue" : "texte"; }
 function renderCoh(host) {
   const t = P.tables[P.cible]; const c = cohState(); const res = cohRun(t); const D = cohDateCols(t); const pairs = cohPairs(t);
   host.innerHTML = `<p class="lead">${T("Règles génériques : identifiants, valeurs hors liste ou hors bornes plausibles du dictionnaire, chronologie des dates (A doit précéder B), durées calculées. Les règles métier d'un projet se choisissent dans la bibliothèque ci-dessous ; aucune n'est appliquée d'office.", "Generic rules plus optional domain rules.")}</p>

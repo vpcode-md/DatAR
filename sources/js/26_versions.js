@@ -126,12 +126,12 @@ function exploSnap(table, col) { const p = profile(table, col); const D = p.desc
   if (p.counts) m.counts = p.counts.slice(0, 12); if (p.dmin) { m.dmin = isoDate(p.dmin); m.dmax = isoDate(p.dmax); }
   let nf = P.tables[table].rows.length; if (EX.filters.length) nf = applyFilters(P.tables[table].rows, EX.filters).length; m.nFiltre = nf; return m; }
 async function exploKeep() { if (!EX.table || !EX.sel) { toast(T("Choisissez d'abord une variable.", "Pick a variable first."), "warn"); return; }
-  const r = await modal(T("Garder cette exploration", "Keep this exploration"), `<p>${T(`Variable « ${esc(EX.sel)} » de la table « ${esc(EX.table)} », version ${esc(dvLabel(dvCur()))}${EX.filters.length ? T(", avec les filtres de la grille", ", with the grid filters") : ""}.`, "")}</p>
-    <label>${T("Nom", "Name")} <input id="xk-n" size="50" value="${esc(EX.sel + (EX.filters.length ? " (" + T("filtré", "filtered") + ")" : ""))}"></label>
+  const r = await modal(T("Garder cette exploration", "Keep this exploration"), `<p>${T(`Variable « ${esc(EX.sel)} » de la table « ${esc(EX.table)} », version ${esc(dvLabel(dvCur()))}${exAllFilters().length ? T(", avec les filtres de la grille", ", with the grid filters") : ""}.`, "")}</p>
+    <label>${T("Nom", "Name")} <input id="xk-n" size="50" value="${esc(EX.sel + (exAllFilters().length ? " (" + T("filtré", "filtered") + ")" : ""))}"></label>
     <label>${T("Commentaire (ce que vous avez vu, ce que vous avez décidé)", "Comment (what you saw, what you decided)")}<textarea id="xk-c" rows="4" style="width:100%"></textarea></label>`,
     [{ label: T("Annuler", "Cancel"), value: null }, { label: T("Garder", "Keep"), primary: true, value: ov => ({ n: $("#xk-n", ov).value.trim(), c: $("#xk-c", ov).value.trim() }) }]);
   if (!r) return; P.explos = P.explos || [];
-  const x = { id: uid("x"), name: r.n || EX.sel, comment: r.c, d: nowISO(), dv: dvCur(), table: EX.table, col: EX.sel, filters: JSON.parse(JSON.stringify(EX.filters)), sort: EX.sortCol ? [EX.sortCol, EX.sortDir] : null, m: exploSnap(EX.table, EX.sel) };
+  const x = { id: uid("x"), name: r.n || EX.sel, comment: r.c, d: nowISO(), dv: dvCur(), table: EX.table, col: EX.sel, filters: JSON.parse(JSON.stringify(exAllFilters())), sort: EX.sortCol ? [EX.sortCol, EX.sortDir] : null, m: exploSnap(EX.table, EX.sel) };
   P.explos.push(x); ficheEvent(T(`Exploration gardée : ${x.name} (${x.dv})`, `Exploration kept: ${x.name}`)); toast(T("Exploration gardée (onglet Projets et Explorateur).", "Exploration kept."), "ok"); renderExplorer(); }
 function exploOpen(id) { const x = (P.explos || []).find(e => e.id === id); if (!x) return; if (!P.tables[x.table]) { toast(T("Cette table n'existe pas dans la version active.", "Table missing in the active version."), "warn"); return; }
   EX.table = x.table; EX.sel = x.col; EX.filters = JSON.parse(JSON.stringify(x.filters || [])); EX.page = 0; if (x.sort) { EX.sortCol = x.sort[0]; EX.sortDir = x.sort[1]; } go("explorer"); }
