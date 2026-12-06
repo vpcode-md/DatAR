@@ -203,7 +203,7 @@ var PG = (() => { let hook = null, stack = [], last = 0;
       const h = { label: lab, n: Math.max(1, n), open: !n, k: 0, w: 1, lo, hi, count }; /* n = 0 : nombre d'itérations inconnu (compteur affiché, barre arrêtée au début de l'étape) */ stack.push(h); emit(true); return h; },
     /** k unités faites ; w : nombre d'unités occupées par la sous-étape suivante (pondération des phases). Les sous-étapes restées ouvertes sont fermées. */
     step(h, k, w) { if (!h || !top(h)) return; h.k = k === undefined ? h.k + 1 : k; h.w = w || 1; emit(false); },
-    done(h) { if (!h || !top(h)) return; stack.pop(); const p = stack[stack.length - 1]; if (p && !p.open) { p.k = Math.min(p.n, p.k + (p.w || 1)); p.w = 1; } emit(false); }, /* l'étape englobante avance d'autant : la fraction ne recule jamais */
+    done(h) { if (!h || !top(h)) return; stack.pop(); if (!stack.length) return; /* dernière étape fermée : rien à émettre (une pile vide vaudrait 0 et ferait reculer la barre) */ const p = stack[stack.length - 1]; if (p && !p.open) { p.k = Math.min(p.n, p.k + (p.w || 1)); p.w = 1; } emit(false); }, /* l'étape englobante avance d'autant : la fraction ne recule jamais */
     note(h, lab) { if (!h || !top(h)) return; h.label = lab; emit(true); } };
 })();
 /** Raccourci pour les modules du moteur (aussi chargés seuls sous Node, sans PG). */
