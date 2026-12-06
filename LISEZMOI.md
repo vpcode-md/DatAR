@@ -15,7 +15,7 @@ Tout le traitement a lieu dans le navigateur : aucun fichier n'est envoyé et **
 
 L'application fonctionne sous **Windows, macOS et Linux**, dans **Google Chrome** et **Microsoft Edge** (testés, ainsi que les autres navigateurs Chromium) et **Firefox** (versions récentes ; la suite de tests peut tourner dans Firefox avec `BROWSER=firefox`, voir `sources/tests/LISEZMOI.md`). Elle fonctionne jusqu'à **50 000 lignes × 30 colonnes** avec des temps de quelques secondes, et reste utilisable à 100 000 lignes (voir « Performance »).
 
-Version **2026.12.02**. L'interface, l'Aide, les tableaux, les figures et les textes Méthodes et Résultats existent en **français, anglais, espagnol, italien et allemand** (Paramètres). L'**Aide** intégrée (7. Application › Aide) décrit chaque fonction, avec un sommaire et une recherche.
+Version **2026.12.06**. L'interface, l'Aide, les tableaux, les figures et les textes Méthodes et Résultats existent en **français, anglais, espagnol, italien et allemand** (Paramètres). L'**Aide** intégrée (7. Application › Aide) décrit chaque fonction, avec un sommaire et une recherche.
 
 ## Utiliser
 

@@ -5,8 +5,8 @@ type: software
 authors:
   - family-names: "Pey"
     given-names: "Vincent"
-version: "2026.12.02"
-date-released: "2026-12-02"
+version: "2026.12.06"
+date-released: "2026-12-06"
 license: EUPL-1.2
 repository-code: "https://github.com/vpcode-md/DatAR"
 keywords:

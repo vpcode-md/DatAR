@@ -10,7 +10,7 @@
      traçabilité (dates et versions), méthodologie simplifiée, textes, tableaux puis figures définitifs, et en option
      les résultats exploratoires en annexe.
    ===================================================================== */
-const DATALAB_VERSION = "2026.12.02";
+const DATALAB_VERSION = "2026.12.06";
 /** Branchement de l'IA (API de Claude) : absent tant que l'API n'est pas connectée ; l'option de légende par l'IA n'apparaît qu'ensuite. */
 /* Fonctions LLM : branchées par l'onglet Paramètres (clé API validée) dans window.DATAR_AI ; window.DATALAB_AI reste accepté. */
 const aiHook = () => (typeof window !== "undefined" && (window.DATAR_AI || window.DATALAB_AI)) || null;
