@@ -576,6 +576,11 @@ const sessAll = () => sessOp("readonly", st => st.getAll());
    le même stockage : une sauvegarde en clair serait lisible par n'importe quel fichier HTML local. AES-GCM 256 bits, clé dérivée
    du mot de passe (PBKDF2-SHA-256, 310 000 itérations, sel aléatoire) ; la clé ne vit qu'en mémoire, le temps de la séance. */
 const SESS_ITER = 310000;
+/** Sauvegarde chiffrée possible dans ce navigateur ? Il faut WebCrypto et IndexedDB ; Safari les refuse à une page ouverte depuis le disque. */
+async function sessAvailable() {
+  if (typeof crypto === "undefined" || !crypto.subtle) return false;
+  return (await sessOp("readonly", st => st.count())) !== null;
+}
 async function sessDerive(pw, salt, iter) {
   const k0 = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
   return crypto.subtle.deriveKey(
@@ -812,6 +817,18 @@ function sessBind(host, rerender) {
   const cb = $("#sess-on", host);
   if (cb)
     cb.onchange = async () => {
+      if (cb.checked && !(await sessAvailable())) {
+        cb.checked = false;
+        toast(
+          T(
+            "Sauvegarde du navigateur indisponible ici : ce navigateur n'autorise pas le stockage chiffré pour une page ouverte depuis le disque (c'est le cas de Safari). Reliez le projet à un dossier ou exportez le classeur complet.",
+            "Browser backup unavailable here: this browser does not allow encrypted storage for a page opened from disk (e.g. Safari). Link the project to a folder or export the complete workbook."
+          ),
+          "warn",
+          10000
+        );
+        return;
+      }
       if (cb.checked) {
         const ok = await modal(
           T("Sauvegarde dans le navigateur", "Browser backup"),
