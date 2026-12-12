@@ -42,7 +42,7 @@ python3 build.py        # dist/DatAR.html (autonome, hors ligne) et dist/index.h
 
 ## Tests
 
-Le moteur statistique est validé contre R, scipy et statsmodels ; l'interface est testée dans Chromium et Firefox (Playwright). Voir [sources/tests/LISEZMOI.md](sources/tests/LISEZMOI.md). L'intégration continue (`.github/workflows/ci.yml`) les lance à chaque contribution.
+Le moteur statistique est validé contre R, scipy et statsmodels ; l'interface est testée dans Chromium, Firefox et WebKit, le moteur de Safari (Playwright) ; le code est contrôlé par ESLint et Prettier, les dépendances par npm audit. Voir [sources/tests/LISEZMOI.md](sources/tests/LISEZMOI.md). L'intégration continue (`.github/workflows/ci.yml`) les lance à chaque contribution.
 
 ## Développement
 

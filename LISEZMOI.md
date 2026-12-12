@@ -89,9 +89,9 @@ L'accueil propose aussi un **jeu de démonstration** synthétique. Il contient d
 
 **Variables continues.** La normalité est testée par Shapiro-Wilk dans chaque groupe (n ≥ 3, α = 0,05 réglable). Au-delà de 5 000 observations par groupe, Shapiro-Wilk n'est pas défini : la présentation passe en médiane [IQR] avec des tests non paramétriques, et une note le signale.
 - Si tous les groupes sont compatibles avec la normalité : moyenne ± écart type.
-  - Deux groupes : test t de Student, ou de Welch si le test de Levene centré sur la médiane (Brown-Forsythe) est significatif.
-  - Plus de deux groupes : ANOVA à un facteur, ou ANOVA de Welch dans le même cas.
-  - Le réglage « Welch toujours » impose Welch dans tous les cas.
+  - Deux groupes : test t de Welch, réglage par défaut (« Welch toujours ») : il ne suppose pas l'égalité des variances. Avec le réglage « Automatique (Levene) » : test t de Student, ou de Welch si le test de Levene centré sur la médiane (Brown-Forsythe) est significatif.
+  - Plus de deux groupes : ANOVA de Welch par défaut ; avec « Automatique (Levene) », ANOVA à un facteur, ou ANOVA de Welch dans le même cas.
+  - Un projet enregistré avant la version 2026.12.11 garde son réglage (Paramètres › Analyses statistiques).
 - Sinon : médiane [Q1–Q3], puis test de Mann-Whitney ou de Kruskal-Wallis.
   - Le test de Mann-Whitney est exact si l'un des groupes compte au plus 8 observations, sans ex æquo (comme scipy) ; sinon il est asymptotique, avec correction de continuité.
 
@@ -274,6 +274,7 @@ L'onglet « Standardisation » (groupe Données) vérifie, pour chaque variable 
   - `CONFIDENTIEL/` : tous les fichiers nominatifs et les clés (table de correspondance, clé de masquage, envois et résultats INSEE, exports nominatifs). Ils ne sont jamais intégrés au classeur. Ils restent téléchargeables depuis Mes projets ; une option télécharge aussi une copie de chacun à sa création.
   - Au lancement suivant, « Ouvrir » relit le dossier ; le navigateur ne garde que le lien, aucune donnée.
   - Firefox et Safari ne peuvent pas écrire dans un dossier : ouvrez le dossier ou le classeur du projet (lecture) et enregistrez par Exports › Classeur complet.
+- **Sauvegarde dans le navigateur** (facultative, désactivée par défaut ; Mes projets) : une copie complète du projet, données comprises, gardée dans ce navigateur pour reprendre le travail après un rechargement de la page. Elle est chiffrée (AES-256) avec un mot de passe que vous choisissez et qui n'est enregistré nulle part : sans lui, personne ne peut la relire, pas même vous. À n'activer que sur un poste autorisé pour des données de santé ; « Oublier » l'efface. Si le navigateur refuse ce stockage, l'option n'est pas activée et un message le signale. Le dossier du projet et le Classeur complet restent la référence.
 - **Versions des données** : « Importer une nouvelle version des données » archive la version active et propose de recalculer les variables calculées, de rejouer les recodages et de réappliquer les corrections du journal. On peut rendre active une autre version et comparer deux versions.
 - **Statut vital (INSEE)** : appariement des patients au fichier des personnes décédées de l'INSEE (deces.matchid.io) et validation des décès par le porteur du projet.
   1. **Préparer l'envoi.** L'identité vient des colonnes d'une table, d'un fichier d'identité séparé joint par l'identifiant d'étude, ou des deux. Seuls une référence opaque (REF_DATAR), le nom, les prénoms, le sexe, la date et la commune de naissance sont envoyés : ni l'identifiant d'étude, ni la date de chirurgie.
