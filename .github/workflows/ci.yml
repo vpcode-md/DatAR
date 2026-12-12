@@ -7,6 +7,8 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  schedule:
+    - cron: "17 3 * * 1"   # chaque lundi : suite complète, plus performance, NIST et couverture (job « hebdomadaire »)
 
 permissions:
   contents: read
@@ -43,6 +45,9 @@ jobs:
       - uses: actions/checkout@v7
       - name: Rechercher des données qui ressemblent à des données de patients ou à des secrets
         run: python3 scripts/verifier_depot.py
+      - name: Aucune faille connue de gravité élevée dans les bibliothèques intégrées (outils facultatifs exclus)
+        working-directory: sources
+        run: npm audit --omit=optional --omit=dev --audit-level=critical
       - name: Aucune adresse de script ou de feuille de style externe dans les modules
         run: |
           if grep -nE '<script[^>]+src=|<link[^>]+href="https?:|import\(["'"'"']https?:' sources/js/*.js; then echo "::error::ressource externe dans le code de l'application"; exit 1; fi
@@ -56,8 +61,14 @@ jobs:
         with: { node-version: "${{ env.NODE_VERSION }}", cache: npm, cache-dependency-path: sources/package-lock.json }
       - uses: actions/setup-python@v7
         with: { python-version: "${{ env.PYTHON_VERSION }}" }   # build.py reste compatible avec Python 3.8, absent des machines Ubuntu 26.04 de GitHub
-      - run: npm ci --ignore-scripts
+      - run: npm ci --ignore-scripts --omit=optional
         working-directory: sources
+      - name: Analyse statique des modules (erreurs probables seulement)
+        working-directory: sources
+        run: npx eslint js
+      - name: Mise en forme du code (Prettier ; corriger avec npm run format)
+        working-directory: sources
+        run: npx prettier --check "js/**/*.js"
       - name: Traductions à jour (js/01_i18n.js régénéré depuis i18n/*.json, aucun texte manquant)
         working-directory: sources
         run: |
@@ -96,7 +107,7 @@ jobs:
         with: { node-version: "${{ env.NODE_VERSION }}", cache: npm, cache-dependency-path: sources/package-lock.json }
       - uses: actions/setup-python@v7
         with: { python-version: "${{ env.PYTHON_VERSION }}", cache: pip, cache-dependency-path: sources/tests/requirements.txt }
-      - run: npm ci --ignore-scripts
+      - run: npm ci --ignore-scripts --omit=optional
         working-directory: sources
       - run: pip install -r sources/tests/requirements.txt
       - run: python sources/tests/run_ci.py moteur-python
@@ -115,7 +126,7 @@ jobs:
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
           packages: any::jsonlite, any::nlme, any::survival, any::MASS, any::cluster
-      - run: npm ci --ignore-scripts
+      - run: npm ci --ignore-scripts --omit=optional
         working-directory: sources
       - run: python sources/tests/run_ci.py moteur-r
 
@@ -136,7 +147,7 @@ jobs:
         with: { node-version: "${{ env.NODE_VERSION }}", cache: npm, cache-dependency-path: sources/package-lock.json }
       - uses: actions/setup-python@v7
         with: { python-version: "${{ env.PYTHON_VERSION }}", cache: pip, cache-dependency-path: sources/tests/requirements.txt }
-      - run: npm ci --ignore-scripts && npm install --no-save --ignore-scripts axe-core@4
+      - run: npm ci --ignore-scripts --omit=optional && npm install --no-save --ignore-scripts axe-core@4
         working-directory: sources
       - uses: actions/download-artifact@v8
         with: { name: DatAR, path: sources/dist }
@@ -163,9 +174,63 @@ jobs:
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
           packages: any::jsonlite, any::svglite, any::cmprsk, any::nlme, any::survival, any::MASS, any::readxl, any::dplyr, any::tidyr, any::ggplot2, any::cluster, any::fmsb, any::ggalluvial, any::UpSetR, any::lme4
-      - run: npm ci --ignore-scripts
+      - run: npm ci --ignore-scripts --omit=optional
         working-directory: sources
       - uses: actions/download-artifact@v8
         with: { name: DatAR, path: sources/dist }
       - run: pip install -r sources/tests/requirements.txt && python -m playwright install --with-deps chromium
       - run: python sources/tests/run_ci.py interface-r
+
+  # 8. Safari (WebKit) sous macOS : informatif tant que la compatibilité n'est pas déclarée (audit B-05)
+  interface-webkit:
+    needs: build
+    runs-on: macos-latest
+    continue-on-error: true
+    env:
+      BROWSER: webkit
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: "${{ env.NODE_VERSION }}", cache: npm, cache-dependency-path: sources/package-lock.json }
+      - uses: actions/setup-python@v7
+        with: { python-version: "${{ env.PYTHON_VERSION }}", cache: pip, cache-dependency-path: sources/tests/requirements.txt }
+      - run: npm ci --ignore-scripts --omit=optional && npm install --no-save --ignore-scripts axe-core@4
+        working-directory: sources
+      - uses: actions/download-artifact@v8
+        with: { name: DatAR, path: sources/dist }
+      - run: pip install -r sources/tests/requirements.txt && python -m playwright install --with-deps webkit
+      - name: Tests d'interface (WebKit)
+        shell: bash
+        run: |
+          export AXE="$GITHUB_WORKSPACE/sources/node_modules/axe-core/axe.min.js"
+          python sources/tests/run_ci.py interface
+
+  # 9. Chaque semaine : performance (10 000 à 500 000 lignes), validation NIST StRD et couverture des modules de calcul (audit B-04, B-06)
+  hebdomadaire:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: "${{ env.NODE_VERSION }}", cache: npm, cache-dependency-path: sources/package-lock.json }
+      - uses: actions/setup-python@v7
+        with: { python-version: "${{ env.PYTHON_VERSION }}", cache: pip, cache-dependency-path: sources/tests/requirements.txt }
+      - uses: r-lib/actions/setup-r@v2
+        with: { use-public-rspm: true }
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          packages: any::jsonlite
+      - run: npm ci --ignore-scripts --omit=optional
+        working-directory: sources
+      - uses: actions/download-artifact@v8
+        with: { name: DatAR, path: sources/dist }
+      - run: pip install -r sources/tests/requirements.txt && python -m playwright install --with-deps chromium
+      - name: Couverture des modules de calcul (seuil 60 %)
+        run: python sources/tests/couverture.py --seuil 60
+      - name: Performance (500 000 lignes)
+        run: python sources/tests/performance/volumes.py sources/dist/DatAR.html
+      - name: Validation NIST StRD (téléchargement des jeux du NIST, comparaison avec R et Python)
+        working-directory: sources/tests/nist
+        run: python fetch_strd.py && python parse_strd.py && python run_datar.py ../../dist/DatAR.html && Rscript run_r.R && python run_py.py && python lre.py
+

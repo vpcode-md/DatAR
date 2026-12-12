@@ -2,7 +2,7 @@
 suppressMessages({ library(survival); library(jsonlite) })
 cs <- fromJSON(file.path(dirname(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE))), "surv_app.json"), simplifyVector = FALSE)
 nn <- function(x) if (is.list(x)) sapply(x, function(v) if (is.null(v)) NA_real_ else as.numeric(v)) else as.numeric(x)
-rel <- function(a, b) { a <- nn(a); b <- as.numeric(unlist(b)); if (length(a) != length(b)) { cat("  LONGUEURS", length(a), length(b), "\n"); return(1) }; ok <- is.finite(a) & is.finite(b); if (!any(ok)) return(0); max(abs(a[ok] - b[ok]) / pmax(1e-12, abs(b[ok]))) }
+rel <- function(a, b) { a <- nn(a); b <- as.numeric(unlist(b)); if (length(a) != length(b)) { cat("  LONGUEURS", length(a), length(b), "\n"); return(1) }; if (any(is.finite(a) != is.finite(b))) return(1); ok <- is.finite(a) & is.finite(b); if (!any(ok)) return(0); max(abs(a[ok] - b[ok]) / pmax(1e-12, abs(b[ok]))) }
 worst <- 0; rep <- function(nm, v) { worst <<- max(worst, v); if (v > 1e-6) cat(sprintf("  ÉCART %-28s %.2e\n", nm, v)) }
 for (c in cs) {
   d <- data.frame(t = unlist(c$t), d = unlist(c$d), g = unlist(c$g), x1 = unlist(c$x1), x2 = unlist(c$x2), x3 = factor(unlist(c$x3)))
@@ -21,3 +21,9 @@ for (c in cs) {
   cat(sprintf("n = %4d, groupes = %d : écart relatif max = %.2e\n", c$n, c$k, worst))
 }
 cat(if (worst < 1e-6) "SURVIE : OK\n" else "SURVIE : ÉCARTS\n")
+# IC de la médiane, bornes non monotones comprises (audit ST-01)
+for (m in fromJSON(file.path(dirname(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE))), "surv_med_app.json"), simplifyVector = FALSE)) {
+  q <- quantile(survfit(Surv(unlist(m$t), unlist(m$d)) ~ 1), 0.5)
+  rep("médiane et IC (bornes non monotones)", rel(sapply(list(m$median$est, m$median$lo, m$median$hi), function(v) if (is.null(v)) NA else v), c(q$quantile, q$lower, q$upper))) }
+cat("écart maximal (médianes, y compris non monotones) :", format(worst, digits = 3), "\n")
+

@@ -1,5 +1,6 @@
-# Publication d'une version : à la création d'une étiquette vX.Y.Z, DatAR.html est construit, testé, signé par empreinte SHA-256
-# et joint à une nouvelle version (page Releases). Le fichier publié est donc toujours issu du code relu et testé.
+# Publication d'une version : à la création d'une étiquette vAAAA.MM.JJ, DatAR.html et le pack moteurs sont construits, testés,
+# accompagnés de leurs empreintes SHA-256, d'une attestation de provenance GitHub et de la liste des composants (SBOM),
+# puis joints à une nouvelle version (page Releases). Le fichier publié est donc toujours issu du code relu et testé.
 name: Release
 
 on:
@@ -8,31 +9,56 @@ on:
 
 permissions:
   contents: write
+  id-token: write        # attestation de provenance
+  attestations: write
 
 jobs:
   release:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
+      - name: L'étiquette doit être sur main et correspondre à la version inscrite dans l'application
+        run: |
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "::error::l'étiquette ${GITHUB_REF_NAME} ne pointe pas sur un commit de main"; exit 1; }
+          v=$(grep -o 'DATALAB_VERSION = "[^"]*"' sources/js/82_rapport.js | cut -d'"' -f2)
+          [ "v$v" = "${GITHUB_REF_NAME}" ] || { echo "::error::DATALAB_VERSION vaut $v, l'étiquette ${GITHUB_REF_NAME} : mettez la version à jour avant de publier"; exit 1; }
+          grep -q "^version: \"$v\"" CITATION.cff || { echo "::error::CITATION.cff n'indique pas la version $v"; exit 1; }
       - uses: actions/setup-node@v7
         with: { node-version: "20", cache: npm, cache-dependency-path: sources/package-lock.json }
       - uses: actions/setup-python@v7
         with: { python-version: "3.12", cache: pip, cache-dependency-path: sources/tests/requirements.txt }
-      - run: npm ci --ignore-scripts && npm install --no-save --ignore-scripts axe-core@4
+      - uses: r-lib/actions/setup-r@v2
+        with: { use-public-rspm: true }
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          packages: any::jsonlite, any::svglite, any::cmprsk, any::nlme, any::survival, any::MASS, any::readxl, any::dplyr, any::tidyr, any::ggplot2, any::cluster, any::fmsb, any::ggalluvial, any::UpSetR, any::lme4
+      - run: npm ci --ignore-scripts --omit=optional && npm install --no-save --ignore-scripts axe-core@4
         working-directory: sources
+      - name: Pack moteurs (webR, Pyodide et paquets, sources officielles vérifiées) ; son manifeste est intégré à DatAR.html
+        run: python scripts/construire_pack_moteurs.py
       - run: python build.py
         working-directory: sources
       - run: pip install -r sources/tests/requirements.txt && python -m playwright install --with-deps chromium
-      - name: Tests d'interface avant publication
+      - name: Suite complète avant publication (moteur contre Python et R, interface)
         run: |
           export AXE="$GITHUB_WORKSPACE/sources/node_modules/axe-core/axe.min.js"
-          python sources/tests/run_ci.py interface
-      - name: Empreinte SHA-256
+          python sources/tests/run_ci.py moteur-python moteur-r interface interface-r
+      - name: Pack moteurs exécuté hors ligne (R et Python, réseau coupé)
+        run: python sources/tests/pack/test_pack_moteurs.py sources/dist/DatAR.html sources/dist/DatAR-moteurs.zip
+      - name: Empreintes SHA-256
         working-directory: sources/dist
-        run: sha256sum DatAR.html > DatAR.html.sha256 && cat DatAR.html.sha256
+        run: sha256sum DatAR.html > DatAR.html.sha256 && cat DatAR.html.sha256 DatAR-moteurs.zip.sha256
+      - name: Attestation de provenance (qui a construit quoi, depuis quel commit)
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            sources/dist/DatAR.html
+            sources/dist/DatAR-moteurs.zip
       - name: Publier la version
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "${GITHUB_REF_NAME}" sources/dist/DatAR.html sources/dist/DatAR.html.sha256 \
-            --title "DatAR ${GITHUB_REF_NAME}" --notes "Notes de version : à compléter sur cette page. Vérifiez l'empreinte SHA-256 avant de déployer (SECURITY.md)."
+            sources/dist/DatAR-moteurs.zip sources/dist/DatAR-moteurs.zip.sha256 sources/dist/DatAR.sbom.json \
+            --title "DatAR ${GITHUB_REF_NAME}" --notes "Notes de version : à compléter sur cette page. Vérifiez les empreintes SHA-256 (ou l'attestation : gh attestation verify DatAR.html -R ${GITHUB_REPOSITORY}) avant de déployer (SECURITY.md). DatAR-moteurs.zip : moteurs R et Python pour exécuter les scripts hors ligne (facultatif)."

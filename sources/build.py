@@ -1,15 +1,30 @@
 # SPDX-License-Identifier: EUPL-1.2 — Copyright (c) 2026 Vincent Pey et les contributeurs de DatAR
-import pathlib, sys, re
+import json, re, pathlib, sys
 A = pathlib.Path(__file__).resolve().parent; L = A / "node_modules"
 if not L.exists(): sys.exit("Installez d'abord les bibliothèques : npm install (dans ce dossier)")
 mods = sorted((A/"js").glob("*.js")); js = "\n".join(f"/* ==== {m.name} ==== */\n" + m.read_text(encoding="utf-8") for m in mods)
+# Pack moteurs : le manifeste du pack publié avec cette version (scripts/construire_pack_moteurs.py) est intégré ; DatAR refuse tout pack qui en diffère.
+PACK_MAN = A/"moteurs"/"pack_manifest.json"
+if PACK_MAN.exists():
+    js = js.replace("const PACK_REF = null; /*PACK_REF*/", "const PACK_REF = " + PACK_MAN.read_text(encoding="utf-8").strip() + ";", 1); print("pack moteurs : manifeste intégré")
 css = (A/"app.css").read_text(encoding="utf-8")
-CDN = [("XLSX","https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js", L/"xlsx/dist/xlsx.full.min.js"),
-       ("Plotly","https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js", L/"plotly.js-dist-min/plotly.min.js"),
-       ("docx","https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js", L/"docx/build/index.umd.js"),
-       ("jStat","https://cdn.jsdelivr.net/npm/jstat@1.9.6/dist/jstat.min.js", L/"jstat/dist/jstat.min.js"),
-       ("JSZip","https://cdn.jsdelivr.net/npm/jszip@3.10.2/dist/jszip.min.js", L/"jszip/dist/jszip.min.js"),
-       ("UMAP","https://cdn.jsdelivr.net/npm/umap-js@1.4.0/lib/umap-js.min.js", L/"umap-js/lib/umap-js.min.js")]
+def pv(n): return json.loads((L/n/"package.json").read_text(encoding="utf-8"))["version"]   # version réellement installée (audit : l'adresse de Plotly était restée en 2.35.2)
+CDN = [("XLSX",f"https://cdn.sheetjs.com/xlsx-{pv('xlsx')}/package/dist/xlsx.full.min.js", L/"xlsx/dist/xlsx.full.min.js"),
+       ("Plotly",f"https://cdn.jsdelivr.net/npm/plotly.js-dist-min@{pv('plotly.js-dist-min')}/plotly.min.js", L/"plotly.js-dist-min/plotly.min.js"),
+       ("docx",f"https://cdn.jsdelivr.net/npm/docx@{pv('docx')}/build/index.umd.js", L/"docx/build/index.umd.js"),
+       ("jStat",f"https://cdn.jsdelivr.net/npm/jstat@{pv('jstat')}/dist/jstat.min.js", L/"jstat/dist/jstat.min.js"),
+       ("JSZip",f"https://cdn.jsdelivr.net/npm/jszip@{pv('jszip')}/dist/jszip.min.js", L/"jszip/dist/jszip.min.js"),
+       ("UMAP",f"https://cdn.jsdelivr.net/npm/umap-js@{pv('umap-js')}/lib/umap-js.min.js", L/"umap-js/lib/umap-js.min.js")]
+# Licences des bibliothèques intégrées (audit L-05) : texte complet de chaque licence, affiché dans Paramètres › À propos.
+TP = [("SheetJS (xlsx)", "xlsx"), ("Plotly.js", "plotly.js-dist-min"), ("docx", "docx"), ("jStat", "jstat"), ("JSZip (choix : MIT)", "jszip"), ("umap-js", "umap-js"),
+      ("Tesseract.js", "tesseract.js"), ("tesseract.js-core", "tesseract.js-core"), ("PDF.js (pdfjs-dist)", "pdfjs-dist"), ("UTIF.js (utif2)", "utif2"), ("pako", "pako")]
+def lic_text(n):
+    for f in sorted((L/n).iterdir()):
+        if re.match(r"(?i)^(licen[cs]e|copying)", f.name) and f.is_file(): return f.read_text(encoding="utf-8", errors="replace")
+    return ""
+TPL_LIC = [{"nom": a, "version": pv(n), "licence": str(json.loads((L/n/"package.json").read_text(encoding="utf-8")).get("license") or "MIT"), "texte": lic_text(n)} for a, n in TP]
+TPL_LIC.append({"nom": "Modèles de langue Tesseract fra et eng (tessdata_best 4.0.0)", "version": pv("@tesseract.js-data/fra"), "licence": "Apache-2.0", "texte": lic_text("tesseract.js")})
+js = js.replace("const TP_LICENCES = null; /*TP_LICENCES*/", "const TP_LICENCES = " + json.dumps(TPL_LIC, ensure_ascii=False) + ";", 1)
 VIEWS = ["projets", "projet","modele","controle","candidats","explorer","dico","std","calc","noncoll","saisie","insee","pseudo","api","plan","tables","figures","explo","def","checklist","exports","params","methodes","aide"]
 import hashlib, base64
 def sri(p): return "sha384-" + base64.b64encode(hashlib.sha384(p.read_bytes()).digest()).decode()
@@ -18,6 +33,8 @@ def sri(p): return "sha384-" + base64.b64encode(hashlib.sha384(p.read_bytes()).d
 # CSP : 'unsafe-eval' et les deux hôtes webr.r-wasm.org / cdn.jsdelivr.net/pyodide servent uniquement à « Exécuter et comparer » (moteurs R et Python
 # téléchargés après accord explicite ; le worker de webR, créé en blob:, hérite de cette politique et en a besoin). L'application n'appelle jamais eval.
 CSP = """<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob: https://webr.r-wasm.org https://cdn.jsdelivr.net/pyodide/; worker-src blob: https://webr.r-wasm.org; connect-src blob: data: https: http://localhost:* http://127.0.0.1:*; img-src data: blob:; style-src 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'">"""
+# Version hébergée (dist/index.html) : même politique, plus les deux hôtes des bibliothèques (chargées avec contrôle d'intégrité SRI) — audit S-06.
+CSP_HOSTED = CSP.replace("script-src 'self'", "script-src 'self' https://cdn.jsdelivr.net/npm/ https://cdn.sheetjs.com/", 1)
 # OCR hors ligne : bibliothèque, worker, cœur WebAssembly (SIMD, LSTM) et modèle de langue français (4.0.0_best_int), versions figées
 OCR = [("ocr-lib", L/"tesseract.js/dist/tesseract.min.js", "text"), ("ocr-worker", L/"tesseract.js/dist/worker.min.js", "text"),
        ("ocr-core", L/"tesseract.js-core/tesseract-core-simd-lstm.wasm.js", "text"), ("ocr-fra", L/"@tesseract.js-data/fra/4.0.0_best_int/fra.traineddata.gz", "b64"),
@@ -52,7 +69,7 @@ def page(offline, hosted=False):
     views = "".join('<section class="view" id="v-' + v + '"></section>' for v in VIEWS)
     return f"""<!DOCTYPE html>
 <!-- DatAR — Copyright (c) 2026 Vincent Pey et les contributeurs de DatAR. SPDX-License-Identifier: EUPL-1.2. Licence : https://interoperable-europe.ec.europa.eu/collection/eupl/eupl-text-eupl-12 · Sources : https://github.com/vpcode-md/DatAR -->
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">{CSP if offline else ""}
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">{CSP if offline else CSP_HOSTED}
 <title>DatAR — Données, Analyse et Recherche</title>
 <style>
 /* VOICE: outil de travail clinique et méthodologique, sobre, précis
@@ -64,9 +81,10 @@ def page(offline, hosted=False):
 {css}</style>
 {libs}
 </head><body>
+<a class="skip" id="skip" href="#main">Aller au contenu</a>
 <header><span class="logo">Dat<i>AR</i></span><span class="tagline" id="hd-tag">Données, Analyse et Recherche</span><span id="pname"></span><span class="sp"></span><span id="hd-pf" class="pill" hidden role="status"></span><button type="button" id="hd-ocr" class="pill" hidden></button><span class="muted" id="hd-net" data-hosted="{1 if hosted else 0}">{net}</span></header>
 <nav id="nav" aria-label="Navigation"></nav>
-<main id="main">{views}</main>
+<main id="main" tabindex="-1"><h1 class="sr-only" id="vh1"></h1>{views}</main>
 <div id="toasts" aria-live="polite"></div>
 <script>
 {app_js}
@@ -85,3 +103,14 @@ if "--test" in sys.argv:
 else:
     (A/"dist/index.html").write_text(fffd(page(False, True)), encoding="utf-8"); (A/"dist/DatAR.html").write_text(fffd(page(True)), encoding="utf-8")
     for f in ["index.html","DatAR.html"]: print(f, round((A/"dist"/f).stat().st_size/1e6,2), "MB")
+    # Liste des composants (SBOM CycloneDX 1.5) des bibliothèques intégrées à DatAR.html (audit L-04, Cyber Resilience Act)
+    import hashlib, uuid
+    ver = re.search(r'DATALAB_VERSION = "([^"]+)"', js).group(1)
+    comps = [{"type": "library", "name": n, "version": pv(n), "purl": f"pkg:npm/{n.replace('@', '%40')}@{pv(n)}",
+              "licenses": [{"expression": str(json.loads((L/n/"package.json").read_text(encoding="utf-8")).get("license") or "MIT")}]} for _, n in TP] + \
+            [{"type": "data", "name": "@tesseract.js-data/" + l, "version": pv("@tesseract.js-data/" + l), "licenses": [{"expression": "Apache-2.0"}]} for l in ("fra", "eng")]
+    doc = (A/"dist"/"DatAR.html").read_bytes()
+    sbom = {"bomFormat": "CycloneDX", "specVersion": "1.5", "serialNumber": "urn:uuid:" + str(uuid.uuid5(uuid.NAMESPACE_URL, "datar-" + ver + hashlib.sha256(doc).hexdigest())), "version": 1,
+            "metadata": {"component": {"type": "application", "name": "DatAR", "version": ver, "licenses": [{"expression": "EUPL-1.2"}],
+                         "hashes": [{"alg": "SHA-256", "content": hashlib.sha256(doc).hexdigest()}]}}, "components": comps}
+    (A/"dist"/"DatAR.sbom.json").write_text(json.dumps(sbom, indent=1, ensure_ascii=False), encoding="utf-8"); print("SBOM :", len(comps), "composants")

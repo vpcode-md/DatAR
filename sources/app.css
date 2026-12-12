@@ -339,3 +339,25 @@ details.xpl{margin:4px 0}details.xpl > summary{cursor:pointer;color:var(--ink2);
 #v-checklist table.cl-t .pill{margin-top:-1px}
 .nb-duree{background:#0e6b8c}.nb-comptage{background:#9c3d6b}.nb-pourcentage{background:#4d6b00}.nb-heure{background:#5b5b8a}.nb-multiple{background:#8a5a00}
 #v-checklist .toolbar{justify-content:flex-start;gap:8px 12px}
+
+/* Accessibilité (audit U-01, U-02) : lien d'évitement visible au focus ; titre de niveau 1 de la vue pour les lecteurs d'écran */
+.skip{position:absolute;left:8px;top:-60px;z-index:10000;background:var(--card,#fff);color:inherit;padding:8px 12px;border:2px solid currentColor;border-radius:6px}
+.skip:focus{top:8px}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+/* Adaptation aux petites largeurs et au zoom à 200 % (RGAA 10.11, WCAG 1.4.10 « reflow », pré-audit du 12/12/2026) :
+   le menu passe au-dessus du contenu, les grilles passent sur une colonne ; seuls les tableaux de données gardent un défilement horizontal. */
+#main{min-width:0}#main img,#main svg:not(.js-plotly-plot svg){max-width:100%}
+@media (max-width:900px){
+  body{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);height:auto;min-height:100vh;overflow:visible}
+  header{grid-column:1;flex-wrap:wrap;min-height:44px;padding:6px 12px;row-gap:4px}header .sp{display:none}
+  #nav{max-height:38vh;border-right:0;border-bottom:1px solid var(--line);padding:6px 8px 10px}
+  #main{overflow:visible;padding:12px 12px 48px}
+  .cards,.modes,.form,.pg-steps,.grid3,.two,.se,.an,.pwd,.ma-grid{grid-template-columns:minmax(0,1fr)!important}
+  .ex{grid-template-columns:minmax(0,1fr)!important;height:auto}.ex-prof,.ex-side{grid-column:auto!important}
+  .an-row,dl.kb,.fi-dl,.kv{grid-template-columns:minmax(0,1fr)}
+  .kbc{white-space:normal}.res-bar,.toolbar,.row2{flex-wrap:wrap}
+  table.data,table.jt,.jt{display:block;max-width:100%;overflow-x:auto}
+  .dlg{max-width:calc(100vw - 16px)}
+  .btn,.pill,header #pname,header .muted{white-space:normal;max-width:100%;overflow-wrap:anywhere}
+  #main input,#main select,#main textarea{max-width:100%}.title-in{min-width:0}
+}

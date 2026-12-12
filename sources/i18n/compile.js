@@ -46,7 +46,7 @@ for(const v of Object.values(ctx.MCAT)) add(v[0],'MCAT','lit');
 for(const e of ctx.MIDX){ for(const k of ['n','d','u','i','v','s']) if(Array.isArray(e[k])&&typeof e[k][0]==='string'&&e[k][0]) add(e[k][0],'MIDX','lit'); }
 { const cs=fs.readFileSync('js/84_checklist.js','utf8'); const a0=cs.indexOf('const CL_ITEMS'), b0=cs.indexOf('\nconst CL_ST',a0); const c2={};
   vm.runInNewContext(cs.slice(a0,b0).replace('const CL_ITEMS','this.CL_ITEMS'),c2); for(const g in c2.CL_ITEMS) for(const r of c2.CL_ITEMS[g]){ add(r[1],'CL_ITEMS','lit'); add(r[2],'CL_ITEMS','lit'); } }
-{ const fsrc=fs.readFileSync('js/34_calc.js','utf8'); const re2=/, "([a-z_0-9]+\([^"]*)"\]/g; let mm; while((mm=re2.exec(fsrc))) add(mm[1],'CALC.FN','lit'); }
+{ const fsrc=fs.readFileSync('js/34_calc.js','utf8'); const re2=/,\s*"([a-z_0-9]+\([^"]*)"\s*\]/g; /* \s* : tolère le code reformaté (une valeur par ligne) */ let mm; while((mm=re2.exec(fsrc))) add(mm[1],'CALC.FN','lit'); }
 const kb=fs.readFileSync('js/24_guide_kb.js','utf8'); const kbs=kb.slice(0,kb.indexOf('\n};',kb.indexOf('const TKB'))+3)+'\n;this.TKB=TKB;';
 vm.runInNewContext(kbs,ctx);
 for(const e of Object.values(ctx.TKB)) for(const k of ['l','f','d','i','q','n','s','r']) if(typeof e[k]==='string'&&e[k]) add(e[k],'TKB','lit');

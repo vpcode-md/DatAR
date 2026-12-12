@@ -22,7 +22,8 @@ Elle a été conçue pour être installée sur les postes des unités de soins, 
 - **Comprendre** : analyseur de textes Méthodes (fiches hors ligne), fiches des tests, guide du choix des tests.
 - **Planifier** : plan d'analyse statistique daté et versionné pour chaque projet, rapproché ensuite des analyses réalisées.
 - **Langues** : interface, aide, tableaux, figures et textes Méthodes et Résultats en français, anglais, espagnol, italien et allemand. Les traductions espagnole, italienne et allemande sont à relire ; la version française fait foi.
-- **LLM facultatif** : avec une clé API vérifiée (Claude ou service compatible OpenAI, y compris un serveur local), des fonctions d'aide apparaissent. Sans clé, aucune fonction LLM et aucune connexion.
+- **LLM facultatif** : avec une clé API vérifiée (Claude ou service compatible OpenAI, y compris un serveur local), des fonctions d'aide apparaissent. Sans clé, aucune fonction LLM.
+- **Connexions** : aucune sans action explicite. Les seules possibles sont le LLM configuré et le téléchargement des moteurs R et Python de « Exécuter et comparer » (remplaçable par le pack moteurs hors ligne publié avec chaque version).
 
 ## Démarrer
 
