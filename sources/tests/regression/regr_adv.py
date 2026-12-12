@@ -14,7 +14,7 @@ async def ev(pg, js): return await pg.evaluate("(() => { " + SP + " " + js + " }
 V6 = "['Age', 'Sexe', 'Groupe', 'Lactate', 'Poids', 'Choc_septique', 'Lactate_J1']"
 async def main():
     async with async_playwright() as p:
-        b = await (p.firefox.launch() if os.environ.get("BROWSER") == "firefox" else p.chromium.launch(**CHROME, args=["--no-sandbox"])); pg = await b.new_page(viewport={"width": 1400, "height": 1000}); errs = []
+        b = await (p.firefox.launch() if os.environ.get("BROWSER") == "firefox" else p.webkit.launch() if os.environ.get("BROWSER") == "webkit" else p.chromium.launch(**CHROME, args=["--no-sandbox"])); pg = await b.new_page(viewport={"width": 1400, "height": 1000}); errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)[:200])); await pg.goto(APP); await pg.wait_for_timeout(250); await pg.click("#pj-demo"); await pg.wait_for_timeout(300)
         # ---------- 1. Sélection de variables ----------
         r = await ev(pg, f"const R = runAnalysis(sp('select', {{ outcome: 'Deces_J28', vars: {V6}, opts: {{ method: 'step' }} }})); return cells(R);")

@@ -21,7 +21,7 @@ def wologit(y, X, w):   # logit cumulatif pondéré, maximum de vraisemblance (s
     r = minimize(nll, np.r_[-1, np.zeros(K - 2), np.zeros(X.shape[1])], method="BFGS", options={"gtol": 1e-8, "maxiter": 20000}); return r.x[K - 1:]
 async def main():
     async with async_playwright() as p:
-        b = await (p.firefox.launch() if os.environ.get("BROWSER") == "firefox" else p.chromium.launch(**CHROME, args=["--no-sandbox"])); pg = await b.new_page(viewport={"width": 1400, "height": 1000}); errs = []
+        b = await (p.firefox.launch() if os.environ.get("BROWSER") == "firefox" else p.webkit.launch() if os.environ.get("BROWSER") == "webkit" else p.chromium.launch(**CHROME, args=["--no-sandbox"])); pg = await b.new_page(viewport={"width": 1400, "height": 1000}); errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)[:300])); await pg.goto(APP); await pg.wait_for_timeout(400)
         # ---------- indicateur OCR ----------
         r = await pg.evaluate("(() => { const b = document.querySelector('#hd-ocr'); const v1 = getComputedStyle(b).display; resetProject(); ocrRefresh(); return [v1, getComputedStyle(b).display, b.textContent]; })()")

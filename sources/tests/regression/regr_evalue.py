@@ -16,7 +16,7 @@ def evci(rr, lo, hi): return 1.0 if lo <= 1 <= hi else ev(lo if rr >= 1 else hi)
 D0 = pd.read_csv(FX / "fixture_winratio_synthetique.csv", sep=";")
 async def main():
     async with async_playwright() as p:
-        b = await (p.firefox.launch() if os.environ.get("BROWSER") == "firefox" else p.chromium.launch(**CHROME, args=["--no-sandbox"])); pg = await b.new_page(viewport={"width": 1400, "height": 1000}); errs = []
+        b = await (p.firefox.launch() if os.environ.get("BROWSER") == "firefox" else p.webkit.launch() if os.environ.get("BROWSER") == "webkit" else p.chromium.launch(**CHROME, args=["--no-sandbox"])); pg = await b.new_page(viewport={"width": 1400, "height": 1000}); errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)[:300])); await pg.goto(APP); await pg.wait_for_timeout(400)
         csv = (FX / "fixture_winratio_synthetique.csv").read_text(encoding="utf-8")
         await pg.evaluate("c => { window._ld = loadFiles([new File([c], 'cohorte_synth.csv', { type: 'text/csv' })], true); }", csv)

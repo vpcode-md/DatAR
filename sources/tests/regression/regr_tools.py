@@ -13,7 +13,7 @@ async def ev(pg, js): return await pg.evaluate("(() => { " + SP + " " + js + " }
 VARS = "['Age', 'Groupe', 'Lactate', 'Choc_septique', 'Sexe']"
 async def main():
     async with async_playwright() as p:
-        b = await (p.firefox.launch() if os.environ.get("BROWSER") == "firefox" else p.chromium.launch(**CHROME, args=["--no-sandbox"])); ctx = await b.new_context(accept_downloads=True, viewport={"width": 1400, "height": 1000}); pg = await ctx.new_page(); errs = []
+        b = await (p.firefox.launch() if os.environ.get("BROWSER") == "firefox" else p.webkit.launch() if os.environ.get("BROWSER") == "webkit" else p.chromium.launch(**CHROME, args=["--no-sandbox"])); ctx = await b.new_context(accept_downloads=True, viewport={"width": 1400, "height": 1000}); pg = await ctx.new_page(); errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)[:200])); await pg.goto(APP); await pg.wait_for_timeout(250); await pg.click("#pj-demo"); await pg.wait_for_timeout(300)
         # ---------- 1. SHAP ----------
         r = await ev(pg, f"const R = runAnalysis(sp('predict', {{ outcome: 'Deces_J28', vars: {VARS}, opts: {{ model: 'glm' }} }})); const Mo = R._model; const X = [[70, 1, 3.5, 1, 0]]; const sh = PT.shapLinear(Mo.LIN.b0, Mo.LIN.beta, X, Mo.mu); const e = Mo.LIN.b0 + Mo.LIN.beta.reduce((s, b, j) => s + b * X[0][j], 0);"

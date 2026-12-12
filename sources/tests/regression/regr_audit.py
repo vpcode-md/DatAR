@@ -40,10 +40,11 @@ async def main():
         await pg.evaluate("go('tables')"); await pg.wait_for_timeout(300)
         r = await pg.evaluate("[document.querySelector('#skip') && document.querySelector('#skip').textContent, document.querySelectorAll('h1').length, document.querySelector('#vh1').textContent]")
         ok("Lien d'évitement et titre de niveau 1 de la vue (U-01, U-02)", r[0] and r[1] >= 1 and r[2] == "Tableaux", r)
-        await pg.keyboard.press("Tab"); f = await pg.evaluate("document.activeElement.id"); await pg.keyboard.press("Enter"); g = await pg.evaluate("[document.activeElement.id, location.hash]")
-        ok("Au clavier : Tab atteint d'abord « Aller au contenu », Entrée place le focus sur le contenu sans changer de vue", f == "skip" and g[0] == "main" and g[1] == "#tables", [f, g])
+        TAB = "Alt+Tab" if os.environ.get("BROWSER") == "webkit" else "Tab"   # Safari : Tab seul ne s'arrête pas sur les liens (réglage par défaut de macOS)
+        await pg.keyboard.press(TAB); f = await pg.evaluate("document.activeElement.id"); await pg.keyboard.press("Enter"); g = await pg.evaluate("[document.activeElement.id, location.hash]")
+        ok("Au clavier : Tab (Option+Tab sous Safari) atteint d'abord « Aller au contenu », Entrée place le focus sur le contenu sans changer de vue", f == "skip" and g[0] == "main" and g[1] == "#tables", [f, g])
         # ---------- journal technique, licences, version ----------
-        await pg.evaluate("setTimeout(() => { throw new Error('erreur de test audit') }, 0)"); await pg.wait_for_timeout(300)
+        await pg.evaluate("window.dispatchEvent(new ErrorEvent('error', { message: 'erreur de test audit', error: new Error('erreur de test audit') }))"); await pg.wait_for_timeout(300)   # erreur simulée : identique dans tous les navigateurs
         await pg.evaluate("go('params')"); await pg.wait_for_timeout(300)
         r = await pg.evaluate("[ERRLOG.some(e => /erreur de test audit/.test(e.message)), !!document.querySelector('#pm-errlog'), Array.isArray(TP_LICENCES) && TP_LICENCES.length, TP_LICENCES && TP_LICENCES.every(l => l.texte && l.texte.length > 200), DATALAB_VERSION]")
         ok("Journal technique exportable depuis Paramètres (A-03)", r[0] and r[1], r)

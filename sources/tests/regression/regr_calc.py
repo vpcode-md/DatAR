@@ -11,7 +11,7 @@ def ok(name, cond, detail=""):
 async def ev(pg, js): return await pg.evaluate("(() => { " + js + " })()")
 async def main():
     async with async_playwright() as p:
-        b = await (p.firefox.launch() if os.environ.get("BROWSER") == "firefox" else p.chromium.launch(**CHROME, args=["--no-sandbox"]))
+        b = await (p.firefox.launch() if os.environ.get("BROWSER") == "firefox" else p.webkit.launch() if os.environ.get("BROWSER") == "webkit" else p.chromium.launch(**CHROME, args=["--no-sandbox"]))
         ctx = await b.new_context(viewport={"width": 1400, "height": 1000}); pg = await ctx.new_page(); errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)[:200])); await pg.goto(APP); await pg.wait_for_timeout(250)
         await pg.set_input_files('.mode input[data-m="analyse"]', str(HERE / "formats" / "reanimation.csv"))

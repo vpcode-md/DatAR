@@ -15,7 +15,7 @@ async def main():
     tmpR = pathlib.Path(tempfile.mkdtemp()); (tmpR / "crisk.csv").write_bytes((MO / "crisk.csv").read_bytes())
     subprocess.run(["Rscript", str(MO / "ref_crisk.R"), str(tmpR)], check=True, capture_output=True, timeout=300); REF = json.loads((tmpR / "crisk_ref.json").read_text())
     async with async_playwright() as p:
-        b = await (p.firefox.launch() if os.environ.get("BROWSER") == "firefox" else p.chromium.launch(**CHROME, args=["--no-sandbox"])); pg = await b.new_page(viewport={"width": 1400, "height": 1000}); errs = []
+        b = await (p.firefox.launch() if os.environ.get("BROWSER") == "firefox" else p.webkit.launch() if os.environ.get("BROWSER") == "webkit" else p.chromium.launch(**CHROME, args=["--no-sandbox"])); pg = await b.new_page(viewport={"width": 1400, "height": 1000}); errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)[:300])); await pg.goto(APP); await pg.wait_for_timeout(400)
         csv = (MO / "crisk.csv").read_text(encoding="utf-8")
         await pg.evaluate("c => { window._ld = loadFiles([new File([c], 'crisk_synth.csv', { type: 'text/csv' })], true); }", csv)

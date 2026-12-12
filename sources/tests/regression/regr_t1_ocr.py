@@ -14,7 +14,7 @@ async def ev(pg, js): return await pg.evaluate("(async () => { " + SP + " " + js
 G3 = "const t = P.tables.Recueil; if (!t.cols.includes('G3')) { t.cols.push('G3'); t.rows.forEach(x => { const a = num(x.Age); x.G3 = !isFinite(a) ? null : a < 55 ? 'jeune' : a < 72 ? 'moyen' : 'age'; }); P.dico.push({ ...P.dico.find(d => d.Variable === 'Sexe'), Variable: 'G3', Nature: 'nominale', Libelle_FR: 'G3', Valeurs_autorisees: null }); reindexDico(); COLVER['Recueil\\u0001G3'] = 1; }"
 async def main():
     async with async_playwright() as p:
-        b = await (p.firefox.launch() if os.environ.get("BROWSER") == "firefox" else p.chromium.launch(**CHROME, args=["--no-sandbox"])); ctx = await b.new_context(accept_downloads=True, viewport={"width": 1400, "height": 1000}); net = []
+        b = await (p.firefox.launch() if os.environ.get("BROWSER") == "firefox" else p.webkit.launch() if os.environ.get("BROWSER") == "webkit" else p.chromium.launch(**CHROME, args=["--no-sandbox"])); ctx = await b.new_context(accept_downloads=True, viewport={"width": 1400, "height": 1000}); net = []
         await ctx.route("**/*", lambda r: (net.append(r.request.url), r.abort()) if not r.request.url.startswith(("file:", "blob:", "data:")) else r.continue_())
         pg = await ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
         await pg.goto(APP); await pg.wait_for_timeout(300); await pg.click("#pj-demo"); await pg.wait_for_timeout(300)

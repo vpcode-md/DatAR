@@ -20,7 +20,7 @@ async def confirm(pg):
     await pg.wait_for_selector(".dlg .btn.pri"); await pg.click(".dlg .btn.pri"); await pg.wait_for_timeout(500)
 async def main():
     async with async_playwright() as p:
-        b = await (p.firefox.launch() if os.environ.get("BROWSER") == "firefox" else p.chromium.launch(**CHROME, args=["--no-sandbox"]))
+        b = await (p.firefox.launch() if os.environ.get("BROWSER") == "firefox" else p.webkit.launch() if os.environ.get("BROWSER") == "webkit" else p.chromium.launch(**CHROME, args=["--no-sandbox"]))
         # ---------- 1. Détection sur un fichier désordonné ----------
         pg = await load_messy(b)
         found = set(tuple(x) for x in await pg.evaluate("STD.res.items.map(x => [x.col, x.code])"))
