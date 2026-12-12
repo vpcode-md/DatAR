@@ -579,7 +579,10 @@ const SESS_ITER = 310000;
 /** Sauvegarde chiffrée possible dans ce navigateur ? Il faut WebCrypto et IndexedDB ; Safari les refuse à une page ouverte depuis le disque. */
 async function sessAvailable() {
   if (typeof crypto === "undefined" || !crypto.subtle) return false;
-  return (await sessOp("readonly", st => st.count())) !== null;
+  /* essai d'écriture réel : certains navigateurs ouvrent la base mais refusent d'y écrire */
+  if ((await sessOp("readwrite", st => st.put({ id: "__essai", data: new ArrayBuffer(1) }, "__essai"))) === null) return false;
+  await sessDel("__essai");
+  return true;
 }
 async function sessDerive(pw, salt, iter) {
   const k0 = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
@@ -649,14 +652,13 @@ async function sessSave(force) {
     const plain = new Uint8Array(await wbBlob(buildWorkbook()).arrayBuffer());
     const iv = crypto.getRandomValues(new Uint8Array(12));
     const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, SESS.key, plain);
-    const blob = new Blob([ct], { type: "application/octet-stream" });
     const ok = await sessOp("readwrite", st =>
       st.put(
         {
           id: sessId(),
           name: projName(),
           at: nowISO(),
-          blob,
+          data: ct /* ArrayBuffer et non Blob : Safari refuse les Blob dans IndexedDB en navigation privée ou éphémère */,
           enc: { v: 1, alg: "AES-GCM", kdf: "PBKDF2-SHA-256", iter: SESS_ITER, salt: Array.from(SESS.salt), iv: Array.from(iv) },
           rows: P.order.reduce((a, n) => a + P.tables[n].rows.length, 0)
         },
@@ -688,12 +690,13 @@ async function sessForget(id) {
 }
 async function sessResume(id, pw) {
   const rec = await sessGet(id);
-  if (!rec || !rec.blob) {
+  const raw = rec && (rec.data || rec.blob); /* data : ArrayBuffer (depuis le 12/12/2026) ; blob : sauvegardes plus anciennes */
+  if (!raw) {
     toast(T("Sauvegarde introuvable.", "Backup not found."), "warn");
     return false;
   }
   if (P.loaded && !(await confirmReplace())) return false;
-  let blob = rec.blob,
+  let blob = raw instanceof Blob ? raw : new Blob([raw]),
     key = null,
     salt = null;
   if (rec.enc) {
@@ -703,9 +706,7 @@ async function sessResume(id, pw) {
       salt = new Uint8Array(rec.enc.salt);
       key = await sessDerive(p, salt, rec.enc.iter);
       try {
-        blob = new Blob([
-          await crypto.subtle.decrypt({ name: "AES-GCM", iv: new Uint8Array(rec.enc.iv) }, key, await rec.blob.arrayBuffer())
-        ]);
+        blob = new Blob([await crypto.subtle.decrypt({ name: "AES-GCM", iv: new Uint8Array(rec.enc.iv) }, key, await blob.arrayBuffer())]);
         break;
       } catch (e) {
         if (pw !== undefined) {

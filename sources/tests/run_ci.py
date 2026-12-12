@@ -47,6 +47,9 @@ def run(f):
     if not ok:
         print("\n".join("    " + l for l in (bad or out.splitlines()[-15:])[:40]))
         if r.returncode: print(f"    code de sortie {r.returncode}")
+        if os.environ.get("GITHUB_ACTIONS"):   # annotation lisible sans connexion sur la page de la vérification
+            msg = "%0A".join((bad or out.splitlines()[-15:])[:20]).replace("\r", "")
+            print(f"::error title={f} ({os.environ.get('BROWSER', 'chromium')}, {sys.platform})::{msg}")
     return ok
 
 def main(args):
