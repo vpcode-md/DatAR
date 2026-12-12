@@ -11,11 +11,15 @@ Application d'analyse de données cliniques en un seul fichier HTML. Elle sert �
 - pseudonymiser des données ;
 - produire des tableaux et des figures au format revue, avec les méthodes et les résultats rédigés en Word et le code R ou Python correspondant.
 
-Tout le traitement a lieu dans le navigateur : aucun fichier n'est envoyé et **l'application fonctionne sans Internet**, OCR compris. La politique de sécurité du contenu n'autorise aucune connexion sortante pour les scripts, les modules et les images ; les seules requêtes possibles sont celles d'un LLM, si vous en configurez un dans les Paramètres et que sa clé est vérifiée (sinon aucune fonction LLM n'apparaît).
+Tout le traitement a lieu dans le navigateur : aucun fichier n'est envoyé et **l'application fonctionne sans Internet**, OCR compris. Aucune connexion n'est faite sans une action explicite de votre part. Il en existe exactement trois, toutes facultatives :
+- **un LLM** que vous configurez dans les Paramètres avec votre propre clé (après vérification de la clé ; les fonctions qui exploitent la base exigent d'abord la pseudonymisation renforcée) ;
+- **le moteur R (webR)** et **le moteur Python (Pyodide)** de « Exécuter et comparer », téléchargés depuis leurs sites officiels après votre accord, si vous n'utilisez pas le **pack moteurs** hors ligne publié avec chaque version. Ces moteurs tournent dans un cadre isolé de DatAR : ils ne reçoivent que le classeur et le script, et vos données ne sont envoyées nulle part.
+
+La politique de sécurité du contenu n'autorise le chargement de scripts que depuis ces deux sites de moteurs ; elle autorise les connexions HTTPS sortantes parce que l'adresse du LLM est choisie par l'utilisateur. C'est le code de DatAR qui n'en fait aucune d'autre (vérifié par les tests : aucune requête réseau pendant une session complète).
 
 L'application fonctionne sous **Windows, macOS et Linux**, dans **Google Chrome** et **Microsoft Edge** (testés, ainsi que les autres navigateurs Chromium) et **Firefox** (versions récentes ; la suite de tests peut tourner dans Firefox avec `BROWSER=firefox`, voir `sources/tests/LISEZMOI.md`). Elle fonctionne jusqu'à **50 000 lignes × 30 colonnes** avec des temps de quelques secondes, et reste utilisable à 100 000 lignes (voir « Performance »).
 
-Version **2026.12.02**. L'interface, l'Aide, les tableaux, les figures et les textes Méthodes et Résultats existent en **français, anglais, espagnol, italien et allemand** (Paramètres). L'**Aide** intégrée (7. Application › Aide) décrit chaque fonction, avec un sommaire et une recherche.
+Version **2026.12.11**. L'interface, l'Aide, les tableaux, les figures et les textes Méthodes et Résultats existent en **français, anglais, espagnol, italien et allemand** (Paramètres). L'**Aide** intégrée (7. Application › Aide) décrit chaque fonction, avec un sommaire et une recherche.
 
 ## Utiliser
 

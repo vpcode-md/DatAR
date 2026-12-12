@@ -33,7 +33,7 @@ for _f in ["2_fusion_baseA_reference.xlsx", "2_fusion_baseB_avec_correspondance_
     if (EX / _f).exists() and not _pl.Path(_f).exists(): shutil.copy(EX / _f, _f)
 async def main():
     async with async_playwright() as p:
-        b = await (p.firefox.launch() if os.environ.get("BROWSER") == "firefox" else p.chromium.launch(**CHROME, args=["--no-sandbox"]))
+        b = await (p.firefox.launch() if os.environ.get("BROWSER") == "firefox" else p.webkit.launch() if os.environ.get("BROWSER") == "webkit" else p.chromium.launch(**CHROME, args=["--no-sandbox"]))
 
         # ---------- Import ----------
         pg = await fresh(b); await load_analyse(pg, "cp1252.csv")

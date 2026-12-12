@@ -6,7 +6,7 @@ CHROME = {"executable_path": _os.environ["CHROME"]} if _os.environ.get("CHROME")
 EX = _pl.Path(__file__).resolve().parents[3] / "exemples"
 async def main():
     async with async_playwright() as p:
-        b = await (p.firefox.launch() if _os.environ.get("BROWSER") == "firefox" else p.chromium.launch(**CHROME, args=["--no-sandbox"])); pg = await b.new_page(); msgs = []
+        b = await (p.firefox.launch() if _os.environ.get("BROWSER") == "firefox" else p.webkit.launch() if _os.environ.get("BROWSER") == "webkit" else p.chromium.launch(**CHROME, args=["--no-sandbox"])); pg = await b.new_page(); msgs = []
         pg.on("console", lambda m: msgs.append(m.type + " " + m.text[:200])); pg.on("pageerror", lambda e: msgs.append("PAGEERROR " + str(e)[:200]))
         await pg.goto(APP); await pg.wait_for_timeout(300); await pg.click("#pj-demo"); await pg.wait_for_timeout(300)
         for v in ["projet","controle","candidats","explorer","dico","noncoll","saisie","pseudo","tables","figures","explo","def","exports","aide"]:

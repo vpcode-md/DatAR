@@ -18,7 +18,7 @@ async def wait_idle(pg, limit=600):
     return False
 async def main():
     async with async_playwright() as p:
-        b = await (p.firefox.launch() if os.environ.get("BROWSER") == "firefox" else p.chromium.launch(**CHROME, args=["--no-sandbox"]))
+        b = await (p.firefox.launch() if os.environ.get("BROWSER") == "firefox" else p.webkit.launch() if os.environ.get("BROWSER") == "webkit" else p.chromium.launch(**CHROME, args=["--no-sandbox"]))
         ctx = await b.new_context(viewport={"width": 1440, "height": 1000}, accept_downloads=True); await ctx.add_init_script("window.__E = []; window.addEventListener('error', e => window.__E.push(String(e.message || e)), true); window.addEventListener('unhandledrejection', e => window.__E.push('rejet : ' + String(e.reason && e.reason.message || e.reason)));"); pg = await ctx.new_page()
         errs, net = [], []
         pg.on("pageerror", lambda e: errs.append(str(e)[:300])); pg.on("console", lambda m: errs.append("console: " + m.text[:200]) if m.type == "error" or "Content Security Policy" in m.text else None)

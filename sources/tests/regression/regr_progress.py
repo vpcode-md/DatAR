@@ -19,7 +19,7 @@ async def fresh(b):
     pg.on("pageerror", lambda e: pg.errs.append(str(e)[:200])); await pg.goto(APP); await pg.wait_for_timeout(250); return pg
 async def main():
     async with async_playwright() as p:
-        b = await (p.firefox.launch() if os.environ.get("BROWSER") == "firefox" else p.chromium.launch(**CHROME, args=["--no-sandbox"]))
+        b = await (p.firefox.launch() if os.environ.get("BROWSER") == "firefox" else p.webkit.launch() if os.environ.get("BROWSER") == "webkit" else p.chromium.launch(**CHROME, args=["--no-sandbox"]))
         pg = await fresh(b); await pg.click("#pj-demo"); await pg.wait_for_timeout(300)
         # ---------- 1. Suivi PG du moteur ----------
         r = await ev(pg, "const msgs = []; PG.start((f, l) => msgs.push([f, l])); const a = PG.task('A', 4); PG.step(a, 1, 2); const b2 = PG.task('B', 10); PG.step(b2, 5); const fB = PG.snapshot(); PG.done(b2); PG.step(a, 3); const c = PG.task('C', 0); PG.step(c, 7); const fC = PG.snapshot(); PG.stop(); return [fB, fC, PG.task('x', 3)];")

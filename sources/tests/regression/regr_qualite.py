@@ -14,7 +14,7 @@ def ok(name, cond, detail=""):
 SP = "const sp = (t, o) => ({ ...defaultSpec(t), ...o, opts: { ...defaultSpec(t).opts, ...(o.opts || {}) } });"
 async def main():
     async with async_playwright() as p:
-        b = await (p.firefox.launch() if os.environ.get("BROWSER") == "firefox" else p.chromium.launch(**CHROME, args=["--no-sandbox"]))
+        b = await (p.firefox.launch() if os.environ.get("BROWSER") == "firefox" else p.webkit.launch() if os.environ.get("BROWSER") == "webkit" else p.chromium.launch(**CHROME, args=["--no-sandbox"]))
         ctx = await b.new_context(viewport={"width": 1440, "height": 1000}, accept_downloads=True); pg = await ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)[:300]))
         await pg.goto(APP); await pg.wait_for_timeout(300); await pg.click("#disc-ok"); await pg.evaluate("go('projet')"); await pg.click("#pj-demo"); await pg.wait_for_timeout(600)
         # ---------- 1. diagnostics ----------
@@ -49,7 +49,9 @@ async def main():
         ps = await pg.evaluate("(async () => { " + SP + """ const s = sp('ps', { group: 'Choc_septique', vars: ['Age', 'Lactate', 'Sexe'], outcome: 'Deces_J28', opts: { method: 'iptw' } }); const V = sensVariants(s, runAnalysis(s)); return V.map(v => v.kind); })()""")
         ok("Score de propension : autres méthodes, poids tronqués, termes quadratiques proposés", all(k in ps for k in ["ps_match", "ps_overlap", "ps_aipw", "trunc", "quad"]), str(ps))
         cp = await pg.evaluate("(() => { " + SP + " const s = sp('compare', { group: 'Groupe', vars: ['Age', 'Lactate'] }); return sensVariants(s, runAnalysis(s)).map(v => v.kind); })()")
-        ok("Comparaison de groupes : tests non paramétriques ou de Welch imposés", "np" in cp and "welch" in cp, str(cp))
+        ok("Comparaison de groupes (Welch par défaut) : tests non paramétriques ou choix automatique proposés", "np" in cp and "auto" in cp, str(cp))
+        cp = await pg.evaluate("(() => { " + SP + " const s = sp('compare', { group: 'Groupe', vars: ['Age', 'Lactate'], opts: { test: 'auto' } }); return sensVariants(s, runAnalysis(s)).map(v => v.kind); })()")
+        ok("Comparaison de groupes (choix automatique) : tests non paramétriques ou de Welch imposés", "np" in cp and "welch" in cp, str(cp))
         mt = await pg.evaluate("methodsText(P.items)")
         ok("Texte des Méthodes : diagnostics et analyses de sensibilité décrits", "distance de Cook" in mt and "Des analyses de sensibilité ont été réalisées" in mt and "imputation multiple des facteurs manquants" in mt, mt[-600:])
         code = await pg.evaluate("(() => { const k = P.items.filter(i => i.sens); return [scriptFor(k, 'R'), scriptFor(k, 'py')]; })()")

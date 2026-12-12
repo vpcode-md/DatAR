@@ -16,7 +16,7 @@ SP = "const sp = (t, o) => ({ ...defaultSpec(t), ...o, opts: { ...defaultSpec(t)
 async def ev(pg, js): return await pg.evaluate("(() => { " + SP + " " + js + " })()")
 async def main():
     async with async_playwright() as p:
-        b = await (p.firefox.launch() if os.environ.get("BROWSER") == "firefox" else p.chromium.launch(**CHROME, args=["--no-sandbox"]))
+        b = await (p.firefox.launch() if os.environ.get("BROWSER") == "firefox" else p.webkit.launch() if os.environ.get("BROWSER") == "webkit" else p.chromium.launch(**CHROME, args=["--no-sandbox"]))
         pg = await fresh(b); await pg.click("#pj-demo"); await pg.wait_for_timeout(300)
         # ---------- 1. Survie ----------
         r = await ev(pg, "const R = runAnalysis(sp('surv', { time: 'Suivi_j', group: 'Groupe', opts: { status: 'Deces_J90', times: '28 ; 90', show: 'km' } })); return [cells(R), R.notes.join(' ')];")

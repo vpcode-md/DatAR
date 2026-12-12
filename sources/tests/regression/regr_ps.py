@@ -13,7 +13,7 @@ METHODS = [("match", {}), ("match", {"ratio": "2"}), ("iptw", {}), ("att", {}), 
 def num(s): return float(s.replace("−", "-").replace(",", ".").replace(" ", ""))
 async def main():
     async with async_playwright() as p:
-        b = await (p.firefox.launch() if os.environ.get("BROWSER") == "firefox" else p.chromium.launch(**CHROME, args=["--no-sandbox"])); pg = await b.new_page(viewport={"width": 1400, "height": 1000}); errs = []
+        b = await (p.firefox.launch() if os.environ.get("BROWSER") == "firefox" else p.webkit.launch() if os.environ.get("BROWSER") == "webkit" else p.chromium.launch(**CHROME, args=["--no-sandbox"])); pg = await b.new_page(viewport={"width": 1400, "height": 1000}); errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)[:200])); await pg.goto(APP); await pg.wait_for_timeout(300); await pg.click("#pj-demo"); await pg.wait_for_timeout(400)
         res = await pg.evaluate("""(ms) => { const out = [];
           for (const [m, extra] of ms) { const sp = { ...defaultSpec('ps'), group: 'Groupe', vars: ['Age', 'Sexe', 'Lactate'], outcome: 'Deces_J28', opts: { ...defaultSpec('ps').opts, event: 'Nosocomiale', method: m, ...extra } };

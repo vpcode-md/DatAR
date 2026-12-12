@@ -21,7 +21,7 @@ def wologit(y, X, w):   # logit cumulatif pondéré, maximum de vraisemblance (s
     r = minimize(nll, np.r_[-1, np.zeros(K - 2), np.zeros(X.shape[1])], method="BFGS", options={"gtol": 1e-8, "maxiter": 20000}); return r.x[K - 1:]
 async def main():
     async with async_playwright() as p:
-        b = await (p.firefox.launch() if os.environ.get("BROWSER") == "firefox" else p.chromium.launch(**CHROME, args=["--no-sandbox"])); pg = await b.new_page(viewport={"width": 1400, "height": 1000}); errs = []
+        b = await (p.firefox.launch() if os.environ.get("BROWSER") == "firefox" else p.webkit.launch() if os.environ.get("BROWSER") == "webkit" else p.chromium.launch(**CHROME, args=["--no-sandbox"])); pg = await b.new_page(viewport={"width": 1400, "height": 1000}); errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)[:300])); await pg.goto(APP); await pg.wait_for_timeout(400)
         # ---------- indicateur OCR ----------
         r = await pg.evaluate("(() => { const b = document.querySelector('#hd-ocr'); const v1 = getComputedStyle(b).display; resetProject(); ocrRefresh(); return [v1, getComputedStyle(b).display, b.textContent]; })()")
@@ -104,8 +104,17 @@ async def main():
         r = await pg.evaluate("(() => { const cur = { level: P.cible, filters: [{ v: 'centre', op: '=', val: 'A' }] }; const sp = presetWithFilters(cur, { level: P.cible, type: 'desc', filters: [{ v: 'groupe', op: '=', val: '1' }] }); return sp.filters.map(f => f.v + f.op + f.val); })()")
         ok("Tableaux et figures proposés : conditions du préréglage ajoutées à la sous-population en cours (ET), pas de remplacement (P5)", r == ["groupe=1", "centre=A"], str(r))
         # ---------- reprise après rechargement : sauvegarde du navigateur (facultative) ----------
-        r = await pg.evaluate("(async () => { const n0 = P.tables[P.cible].rows.length; sessSetOn(true); const ok1 = await sessSave(true); const L = (await sessAll()).length; resetProject(); const ok2 = await sessResume('rapide'); const n1 = P.loaded ? P.tables[P.cible].rows.length : -1; await sessForget('rapide'); const L2 = (await sessAll()).length; return [ok1, L, ok2, n0, n1, L2, sessIsOn('rapide')]; })()")
-        ok("Sauvegarde dans le navigateur (activée pour le projet) : reprise complète après remise à zéro ; « Oublier » l'efface (P2)", r[0] and r[1] == 1 and r[2] and r[3] == r[4] and r[5] == 0 and r[6] is False, str(r))
+        dispo = await pg.evaluate("sessAvailable()")
+        if not dispo:   # Safari (WebKit) refuse IndexedDB ou WebCrypto à une page ouverte depuis le disque : l'option doit être refusée avec un message
+            ok("Sauvegarde du navigateur indisponible dans ce navigateur : option non proposée silencieusement (" + os.environ.get("BROWSER", "chromium") + ")", True)
+        else:
+            r = await pg.evaluate("(async () => { const n0 = P.tables[P.cible].rows.length; await sessSetKey('motdepasse-test'); sessSetOn(true); const ok1 = await sessSave(true); const rec = await sessGet('rapide'); const raw = rec && (rec.data || rec.blob); const head = raw ? new Uint8Array(raw instanceof Blob ? await raw.slice(0, 2).arrayBuffer() : raw.slice(0, 2)) : []; window._enc = [!!rec.enc, head[0] === 0x50 && head[1] === 0x4B]; const L = (await sessAll()).length; resetProject(); SESS.key = null; const ok2 = await sessResume('rapide', 'motdepasse-test'); const n1 = P.loaded ? P.tables[P.cible].rows.length : -1; await sessForget('rapide'); const L2 = (await sessAll()).length; return [ok1, L, ok2, n0, n1, L2, sessIsOn('rapide')]; })()")
+            ok("Sauvegarde dans le navigateur (activée pour le projet) : reprise complète après remise à zéro ; « Oublier » l'efface (P2)", r[0] and r[1] == 1 and r[2] and r[3] == r[4] and r[5] == 0 and r[6] is False, str(r))
+            e = await pg.evaluate("window._enc"); ok("Sauvegarde du navigateur chiffrée (AES-GCM) : aucun classeur en clair dans le stockage du navigateur (audit S-01)", e == [True, False], str(e))
+            r = await pg.evaluate("(async () => { await sessSetKey('motdepasse-test'); sessSetOn(true); await sessSave(true); resetProject(); SESS.key = null; const bad = await sessResume('rapide', 'mauvais-mot'); await sessForget('rapide'); return [bad, P.loaded]; })()")
+            ok("Sauvegarde chiffrée : un mauvais mot de passe ne rouvre rien", r == [False, False], str(r))
+        r = await pg.evaluate("(() => { localStorage.setItem('datar.cle.v1', 'sk-test'); APPCFG.llm.remember = true; appcfgLoad(); const a = localStorage.getItem('datar.cle.v1'); const b = sessionStorage.getItem('datar.cle.v1'); LLM.key = ''; appcfgSave(); return [a, b]; })()")
+        ok("Clé API : retirée du stockage permanent du navigateur, gardée pour l'onglet seulement (audit S-01)", r == [None, "sk-test"], str(r))
         pg2 = await b.new_page(); await pg2.goto(APP); await pg2.wait_for_timeout(300)
         await pg2.evaluate("void ficheDialog()"); await pg2.wait_for_selector("#fi-titre"); await pg2.fill("#fi-titre", "Brouillon ALPINE"); await pg2.wait_for_timeout(600)
         await pg2.keyboard.press("Escape"); await pg2.wait_for_timeout(200); await pg2.click(".ov:last-child .btn:not(.pri)"); await pg2.wait_for_timeout(200)

@@ -10,7 +10,7 @@ async def esc(pg):   # Échap ; si une saisie a été modifiée, la fenêtre dem
     if await pg.locator(".ov:last-child h3", has_text="Fermer sans enregistrer").count(): await pg.click(".ov:last-child .btn:not(.pri)"); await pg.wait_for_timeout(150)
 async def main():
     async with async_playwright() as p:
-        b = await (p.firefox.launch() if _os.environ.get("BROWSER") == "firefox" else p.chromium.launch(**CHROME, args=["--no-sandbox"])); pg = await b.new_page()
+        b = await (p.firefox.launch() if _os.environ.get("BROWSER") == "firefox" else p.webkit.launch() if _os.environ.get("BROWSER") == "webkit" else p.chromium.launch(**CHROME, args=["--no-sandbox"])); pg = await b.new_page()
         await pg.goto(APP); await pg.wait_for_timeout(300)
         # clavier seul : Tab jusqu'au bouton « Ouvrir un fichier… » puis Entrée ouvre le sélecteur
         opened = False

@@ -4,7 +4,9 @@
 
 > **Règle de fonctionnement : DatAR est indépendant d'Internet.**
 > Il n'y a rien à installer, aucun droit administrateur n'est nécessaire, et l'application fonctionne entièrement **sans connexion**, OCR compris. Les données ne quittent jamais l'ordinateur : tout est calculé dans le navigateur.
-> Seule exception, facultative : si vous configurez vous-même un LLM dans les Paramètres et que sa clé est vérifiée, ses requêtes utilisent Internet (ou votre réseau local pour un serveur local). Sans clé vérifiée, aucune fonction LLM n'apparaît et aucune connexion n'est faite.
+> Exceptions, toutes facultatives et soumises à votre accord : un LLM que vous configurez vous-même dans les Paramètres (clé vérifiée ; sinon aucune fonction LLM n'apparaît), et le téléchargement des moteurs R et Python de « Exécuter et comparer » depuis leurs sites officiels. Pour exécuter les scripts sans Internet, utilisez le **pack moteurs** (`DatAR-moteurs.zip`) publié avec chaque version : DatAR vérifie l'empreinte de chacun de ses fichiers avant de s'en servir.
+>
+> **Taille des données.** Testé jusqu'à 500 000 lignes × 25 colonnes en CSV (chargement en 30 s environ, 1,3 Go de mémoire du navigateur). Prévoyez 8 Go de mémoire vive au-delà de 100 000 lignes, et le format CSV pour les très gros fichiers. Résolution d'écran conseillée : 1 280 pixels de large au moins.
 
 ---
 

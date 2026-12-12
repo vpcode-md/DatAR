@@ -16,5 +16,10 @@ for (const [n, k, ties, cens] of [[20, 2, false, 0.2], [60, 3, true, 0.3], [150,
   cases.push({ n, k, t, d, g, x1, x2, x3, km: { surv: f.surv, lower: f.lower, upper: f.upper, time: f.time, nrisk: f.nrisk, median: f.median }, kmg: fg.map(h => h.median), at,
     lr: M.logrank(t, d, g), cox: { b: c.coefs.map(q => q.b), se: c.coefs.map(q => q.se), LR: c.LR, score: c.score, wald: c.wald, C: c.concordance.C }, zph: z });
 }
+// IC de la médiane quand la borne de Kaplan-Meier n'est pas monotone (audit ST-01, 11/12/2026) : jeu fixe + petits jeux aléatoires
+const med = [{ t: [0.85, 0.82, 5.15, 3.79, 2.41, 15.92, 1.36, 14.56, 29.05, 17.36, 1.49, 20.05, 8.99, 9.71, 0.74, 4.62, 6.37, 30.26, 1.93, 16.5, 31.45, 2.39, 13.97, 29.44, 4.41, 20.64, 4.47, 0.29, 8.21, 14.37, 12.11, 5.94, 21.54, 5.75, 9.88, 15.2, 1.04, 19.5, 1.26, 2.06], d: [1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 0, 0, 1, 0, 1, 0, 1, 0, 1, 1, 0, 0, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1] }];
+for (let r = 0; r < 40; r++) { const n = 12 + Math.floor(rnd() * 30), t = [], d = []; for (let i = 0; i < n; i++) { t.push(Math.round((0.1 - Math.log(rnd()) * 10) * 100) / 100); d.push(rnd() < 0.7 ? 1 : 0); } med.push({ t, d }); }
+med.forEach(m => { m.median = M.km(m.t, m.d).median; });
+require("fs").writeFileSync(path.join(__dirname, "surv_med_app.json"), JSON.stringify(med));
 require("fs").writeFileSync(path.join(__dirname, "surv_app.json"), JSON.stringify(cases));
 console.log("cas :", cases.length);

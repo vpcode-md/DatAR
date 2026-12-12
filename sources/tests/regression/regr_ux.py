@@ -19,7 +19,7 @@ async def poll(pg, js, n=40):
     return False
 async def main():
     async with async_playwright() as p:
-        b = await (p.firefox.launch() if os.environ.get("BROWSER") == "firefox" else p.chromium.launch(**CHROME, args=["--no-sandbox"]))
+        b = await (p.firefox.launch() if os.environ.get("BROWSER") == "firefox" else p.webkit.launch() if os.environ.get("BROWSER") == "webkit" else p.chromium.launch(**CHROME, args=["--no-sandbox"]))
         pg = await b.new_page(viewport={"width": 1440, "height": 1000}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)[:300]))
         await pg.goto(APP); await pg.wait_for_timeout(400); await pg.click("#disc-ok")
         await pg.evaluate("try { localStorage.removeItem('datar_panes') } catch (e) {}")

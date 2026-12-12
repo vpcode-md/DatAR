@@ -20,7 +20,7 @@ async def fill_fiche(pg, titre="Ventilation précoce et pneumopathies acquises s
     await pg.fill("#fi-port", "Dr Test"); await pg.fill("#fi-obj", obj); await pg.fill("#fi-pt", pt)
 async def main():
     async with async_playwright() as p:
-        b = await (p.firefox.launch() if os.environ.get("BROWSER") == "firefox" else p.chromium.launch(**CHROME, args=["--no-sandbox"])); ctx = await b.new_context(accept_downloads=True, viewport={"width": 1400, "height": 1000})
+        b = await (p.firefox.launch() if os.environ.get("BROWSER") == "firefox" else p.webkit.launch() if os.environ.get("BROWSER") == "webkit" else p.chromium.launch(**CHROME, args=["--no-sandbox"])); ctx = await b.new_context(accept_downloads=True, viewport={"width": 1400, "height": 1000})
         pg = await fresh(b, ctx)
         # ---------- 1. Accueil et enregistrement ----------
         r = await pg.evaluate("[!!document.querySelector('#fi-new'), !!document.querySelector('.mode input[data-m=\"analyse\"]'), document.querySelector('#pname').textContent]")

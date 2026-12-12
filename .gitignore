@@ -1,6 +1,8 @@
 # Dépendances et construction
 node_modules/
 sources/dist/
+# Manifeste du pack moteurs : produit à la publication par scripts/construire_pack_moteurs.py, jamais versionné
+sources/moteurs/
 # Sorties de tests (régénérées)
 sources/tests/**/__pycache__/
 sources/tests/**/*_app.json
@@ -10,6 +12,7 @@ sources/tests/bout_en_bout/*.out
 sources/tests/bout_en_bout/*.xlsx
 sources/tests/performance/*.csv
 sources/tests/regression/dl_*
+sources/tests/couverture_interface.json
 *.log
 # Systèmes
 .DS_Store
