@@ -11,7 +11,7 @@
 
 Pour utiliser le Chrome installé plutôt que le Chromium de Playwright : `export CHROME=/chemin/vers/google-chrome`.
 
-**Firefox.** Les tests d'interface tournent aussi dans Firefox : `python3 -m playwright install firefox`, puis `export BROWSER=firefox` avant de lancer un test. La chaîne d'intégration continue du dépôt (`.github/workflows/ci.yml`) les lance dans Chromium et dans Firefox, sous Linux, Windows et macOS.
+**Firefox.** Les tests d'interface tournent aussi dans Firefox : `python3 -m playwright install firefox`, puis `export BROWSER=firefox` avant de lancer un test. La chaîne d'intégration continue du dépôt (`.github/workflows/ci.yml`) les lance dans Chromium et dans Firefox, sous Linux, Windows et macOS, et dans WebKit (moteur de Safari) sous macOS : `python3 -m playwright install webkit`, puis `export BROWSER=webkit`. Sous Safari, la touche Tab ne s'arrête pas sur les liens (réglage par défaut de macOS) : les tests en tiennent compte.
 
 | Dossier | Contenu | Commande |
 |---|---|---|

@@ -15,10 +15,10 @@
 | | |
 |---|---|
 | **Système** | **Windows** 10 ou 11, **macOS** 12 ou plus récent, ou **Linux** (toute distribution avec un navigateur récent). |
-| **Navigateur** | **Google Chrome**, **Microsoft Edge** ou **Mozilla Firefox**, à jour. Brave et Chromium fonctionnent comme Chrome. Safari n'est pas pris en charge officiellement. |
+| **Navigateur** | **Google Chrome**, **Microsoft Edge** ou **Mozilla Firefox**, à jour. Brave et Chromium fonctionnent comme Chrome. Safari fonctionne et fait partie des tests automatiques, mais n'est pas pris en charge officiellement : il ne peut pas écrire dans un dossier de projet. |
 | **Ordinateur** | Un poste de bureau courant. Pour les gros fichiers (50 000 lignes et plus), fermez les onglets lourds inutiles. |
 | **Internet** | **Inutile.** |
-| **Fichier** | `DatAR.html`, environ 21 Mo (version 2026.12.02). Un fichier tronqué lors d'une copie ne fonctionne pas. |
+| **Fichier** | `DatAR.html`, environ 22 Mo (version 2026.12.11). Un fichier tronqué lors d'une copie ne fonctionne pas. |
 
 ---
 
@@ -67,7 +67,7 @@ Si ces étapes fonctionnent, l'installation est terminée.
 Menu de gauche, groupe **Application** → **Paramètres** :
 
 - **Apparence et langue** : thème clair ou sombre (les figures gardent un fond blanc, prêt pour une publication) ; langue : **français, anglais, espagnol, italien ou allemand** (interface, Aide, tableaux, figures, textes Méthodes et Résultats ; les traductions espagnole, italienne et allemande sont à relire, la version française fait foi) ;
-- **Analyses statistiques** : comparaison des moyennes (choix automatique ou Welch toujours), seuil α, décimales, DMS dans les tableaux descriptifs ;
+- **Analyses statistiques** : comparaison des moyennes (Welch toujours, par défaut, ou automatique selon le test de Levene), seuil α, décimales, DMS dans les tableaux descriptifs ;
 - **Figures et exports** : palette, police des exports, séparateur des CSV ;
 - **Confidentialité** : mémoriser les fiches des projets dans ce navigateur (aucune donnée de patient) ;
 - **Accès à un LLM (facultatif)** : voir ci-dessous ;
@@ -140,6 +140,7 @@ Avant d'utiliser un LLM avec des données de patients, vérifiez avec votre éta
 - **Aucune installation**, aucun service, aucune base de données, aucun envoi réseau par défaut.
 - **Politique de sécurité du contenu (CSP)** du fichier local : scripts, modules (workers) et images uniquement intégrés ou `blob:`/`data:`. Les connexions (`connect-src`) sont limitées à `https:` et `http://localhost` / `127.0.0.1`, et l'application n'en ouvre **aucune** tant que l'utilisateur n'a pas configuré et vérifié un LLM. L'OCR est intégré : Tesseract.js 5.1.1 avec les modèles français et anglais, et le moteur de lecture médicale OCR-Medical.
 - **Dossier de projet** (Chrome, Edge) : l'application écrit dans le dossier que l'utilisateur choisit, par l'API File System Access du navigateur, après son autorisation. Le navigateur ne garde que le lien vers ce dossier (IndexedDB) et les réglages (localStorage) : aucune donnée de patient. Le dossier, lui, contient les données du projet : il doit être sur un espace autorisé pour des données de santé.
+- **Sauvegarde dans le navigateur** (facultative, désactivée par défaut) : si l'utilisateur l'active, une copie complète du projet est gardée dans IndexedDB, **chiffrée** (AES-GCM 256 bits, clé dérivée du mot de passe par PBKDF2-SHA-256, 310 000 itérations, sel aléatoire). Le mot de passe n'est enregistré nulle part et la clé ne reste en mémoire que pendant la séance. La clé API d'un LLM n'est gardée que pour l'onglet (sessionStorage), jamais dans le stockage permanent. Détails : [docs/FICHE_SECURITE.md](docs/FICHE_SECURITE.md).
 - Pour interdire tout usage d'un LLM, bloquez au pare-feu les services concernés : l'application continue de fonctionner normalement.
 - **Mise à jour** : remplacez `DatAR.html` par la nouvelle version. Les Classeurs complets exportés restent lisibles (y compris ceux de l'ancienne version « DataLab »).
 - **Diffusion sur l'intranet** (facultatif) : `sources/build.py` produit aussi `dist/index.html`, qui charge les bibliothèques depuis jsDelivr, à héberger sur un serveur web interne.
