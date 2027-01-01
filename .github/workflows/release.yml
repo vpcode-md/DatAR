@@ -50,7 +50,7 @@ jobs:
         working-directory: sources/dist
         run: sha256sum DatAR.html > DatAR.html.sha256 && cat DatAR.html.sha256 DatAR-moteurs.zip.sha256
       - name: Attestation de provenance (qui a construit quoi, depuis quel commit)
-        uses: actions/attest-build-provenance@v2
+        uses: actions/attest-build-provenance@v4
         with:
           subject-path: |
             sources/dist/DatAR.html
